@@ -1,0 +1,44 @@
+OAK HILL CODING - Year 9 and Year 10
+
+PUT IT ON A COMPUTER
+1. Unzip this folder. Copy the whole "Oak Hill Coding" folder to each computer
+   (for example, into Documents).
+2. Double-click Oak-Hill-Coding.html. It opens in the web browser (Edge or Chrome).
+   No internet, account or installation is needed.
+
+OPEN IT LIKE AN APP (Windows)
+Double-click "Open in its own window (Windows).cmd". It opens in Microsoft Edge
+without tabs or an address bar. Some schools block .cmd files. If yours does, use
+the .html file. It is exactly the same app.
+
+LOGINS
+- Students: Year 9 or Year 10 > their animal > three secret pictures.
+- The first time, each student types their first name. Teachers can change it
+  in My class.
+- Teachers: Teacher > name > password. The passwords are in a separate file.
+  Do not put that file on student computers.
+- My class (teachers): names, new secret pictures, login cards, progress.
+- After changing names, pictures or passwords: My class > Teachers and copies >
+  Save a new copy of the app. Replace the file on every computer.
+- The logins keep students' work apart. They are not strong security: someone
+  with computer skills could get past them. Use first names or initials only.
+
+SAVING
+- Work and progress save by themselves on that computer.
+- Always open it in the same browser. Edge and Chrome keep separate work.
+- Each student has their own login and their own work.
+- Work stays on the computer where it was made. Give each student the same
+  computer every lesson.
+- To keep a copy, or move to another computer: My work > Save my work.
+  On the other computer: My work > Open my saved work.
+  Each saved file holds one unit.
+
+CHECK THIS FIRST
+Some school computers clear the browser when a person logs off. Test it: finish
+one lesson, log off, log back in and open the app. If the progress has gone,
+ask IT to stop clearing browser data, or save a file at the end of each lesson.
+
+UPDATING
+Replace Oak-Hill-Coding.html with the new one. Saved work stays.
+
+Blocks use Blockly (Apache 2.0). Fonts: Lexend and Source Code Pro (SIL OFL).
