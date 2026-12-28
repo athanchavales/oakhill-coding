@@ -4,13 +4,17 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <title>Oak Hill Coding</title>
+    <link rel="icon" href="images/logo-green.png" />
+    <meta name="theme-color" content="#125e43" />
 
     <link rel="stylesheet" href="css/style.css" />
   </head>
   <body>
     <nav aria-label="Main">
       <div class="in">
-        <a href="#units">All units</a><span id="navl"></span><a href="#class" class="tonly">My class</a
+        <span class="logo"
+          ><img src="images/logo-white.png" alt="Oak Hill School" width="542" height="554" /></span
+        ><a href="#units">All units</a><span id="navl"></span><a href="#class" class="tonly">My class</a
         ><a href="#teacher" class="tonly">Teacher guide</a><button type="button" id="workbtn">My work</button
         ><button type="button" id="viewbtn">My view</button><button type="button" id="helpbtn">Help</button
         ><button type="button" id="outbtn"></button>
@@ -181,7 +185,16 @@
       <div class="in"><b id="peekn"></b><button type="button" id="peekx">Back to my class</button></div>
     </div>
     <main id="signin" hidden>
-      <section class="band"><div class="in" id="sibox"></div></section>
+      <div class="siside">
+        <img
+          src="images/logo-white.png"
+          alt="Oak Hill School. Enjoy, Aspire, Achieve"
+          width="542"
+          height="554"
+        />
+        <p>Oak Hill Coding</p>
+      </div>
+      <section class="simain"><div id="sibox"></div></section>
     </main>
     <main id="class" hidden>
       <section class="band green">
@@ -389,7 +402,10 @@
       </section>
     </main>
     <footer class="band green">
-      <div class="in">Flying Leaf Creative Media Lab, Oak Hill School<br />Enjoy · Aspire · Achieve</div>
+      <div class="in foot">
+        <img src="images/logo-white.png" alt="Oak Hill School" width="542" height="554" />
+        <div><b>Flying Leaf Creative Media Lab</b><br />Oak Hill School<br />Enjoy · Aspire · Achieve</div>
+      </div>
     </footer>
 
     <div id="cards"></div>

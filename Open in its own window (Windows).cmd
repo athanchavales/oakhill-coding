@@ -1,4 +1,4 @@
 @echo off
-set "F=%~dp0Oak-Hill-Coding.html"
+set "F=%~dp0index.html"
 set "F=%F:\=/%"
-start "" msedge --app="file:///%F%" || start "" "%~dp0Oak-Hill-Coding.html"
+start "" msedge --app="file:///%F%" || start "" "%~dp0index.html"

@@ -21,10 +21,10 @@
   --ink: light-dark(#10271d, #eef6f0);
   --soft: light-dark(#e6f0ea, #17372a);
   --line: light-dark(#9db8aa, #3d6452);
-  --field: #12593e;
-  --deep: #0b3a28;
+  --field: #125e43;
+  --deep: #0b3f2d;
   --gold: #f4bd3a;
-  --link: light-dark(#12593e, #9fdcbc);
+  --link: light-dark(#125e43, #9fdcbc);
   --code: #0a2219;
 }
 :root[data-theme="light"] {
@@ -170,7 +170,7 @@ iframe {
   color-scheme: light;
   --ink: #10271d;
   --line: #8a9c92;
-  --link: #12593e;
+  --link: #125e43;
 }
 :root[data-tint="cream"] {
   --bg: #fff5d9;
@@ -1615,4 +1615,113 @@ body[data-role=""] :is(#workbtn, #viewbtn, #outbtn, nav a) {
 #pwform label {
   display: block;
   margin-bottom: 12px;
+}
+
+/* ========== Oak Hill branding: green #125e43, white, and gold for things to press ========== */
+.logo {
+  display: flex;
+  margin-right: 10px;
+}
+.logo img {
+  width: 50px;
+  height: auto;
+  display: block;
+}
+body[data-role=""] :is(.logo, footer) {
+  display: none;
+}
+body[data-role=""] #helpbtn {
+  margin-left: auto;
+}
+#signin:not([hidden]) {
+  display: grid;
+  grid-template-columns: minmax(280px, 34%) minmax(0, 1fr);
+  min-height: calc(100vh - 60px);
+}
+.siside {
+  background: var(--field);
+  color: #fff;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 28px;
+  padding: 32px;
+  text-align: center;
+  border-right: 8px solid var(--gold);
+}
+.siside img {
+  width: min(100%, 300px);
+  height: auto;
+}
+.siside p {
+  font-size: 30px;
+  font-weight: 700;
+  margin: 0;
+}
+.simain {
+  padding: 48px max(4vw, 20px);
+}
+.sipeople {
+  grid-template-columns: repeat(auto-fill, minmax(145px, 1fr));
+}
+.foot {
+  display: flex;
+  gap: 24px;
+  align-items: center;
+}
+.foot img {
+  width: 110px;
+  height: auto;
+}
+@media (max-width: 800px) {
+  #signin:not([hidden]) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .siside {
+    border-right: 0;
+    border-bottom: 8px solid var(--gold);
+    padding: 20px;
+    gap: 10px;
+  }
+  .siside img {
+    width: 130px;
+  }
+}
+@media print {
+  .cardtop {
+    display: flex;
+    gap: 18px;
+    align-items: center;
+    margin-bottom: 12px;
+  }
+  .cardtop img {
+    width: 84px;
+    height: 84px;
+    border-radius: 10px;
+  }
+  .lcard {
+    border-color: #125e43 !important;
+  }
+  #cards h1 {
+    color: #125e43;
+  }
+}
+body[data-role="t"] nav {
+  padding-left: 20px;
+  padding-right: 20px;
+}
+body[data-role="t"] nav .in {
+  max-width: none;
+  gap: 4px 6px;
+}
+body[data-role="t"] nav a {
+  padding-left: 9px;
+  padding-right: 9px;
+  font-size: 16px;
+}
+body[data-role="t"] nav button {
+  padding-left: 13px;
+  padding-right: 13px;
+  font-size: 16px;
 }

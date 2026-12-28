@@ -211,7 +211,7 @@ function classPage() {
           `<div class="tch"><span class="big">${p.pic}</span><label>Name<br><input data-name="${p.id}" value="${E(nameOf(p))}" maxlength="20"></label><form data-pw="${p.id}"><label>New password, 8 letters or more<br><input type="password" autocomplete="new-password" minlength="8" maxlength="60" required></label><button>Change password</button></form></div>`,
       )
       .join("")}<p id="setmsg" role="status" class="like" hidden></p>
-<h2 style="margin-top:36px">Copy the app to the other computers</h2><p>Names, codes and passwords are kept inside the app file. After you change any of them, make a new copy and use it to replace <b>Oak-Hill-Coding.html</b> on each computer. Students’ work on those computers stays.</p><button type="button" id="mkcopy" class="go">Save a new copy of the app</button><p id="copymsg" role="status"></p>`;
+<h2 style="margin-top:36px">Copy the app to the other computers</h2><p>Names, codes and passwords are kept inside the app file. After you change any of them, make a new copy and use it to replace <b>index.html</b> on each computer. Students’ work on those computers stays.</p><button type="button" id="mkcopy" class="go">Save a new copy of the app</button><p id="copymsg" role="status"></p>`;
     return;
   }
   const us = Object.values(UNITS),
@@ -245,7 +245,7 @@ function appCopy() {
   );
 }
 const cardsHtml = (y) =>
-  `<h1>Year ${y} login cards</h1><p>Cut these out. Keep a copy somewhere safe.</p><div class="cards">${ACC.people
+  `<div class="cardtop"><img src="images/logo-green.png" alt="Oak Hill School"><div><h1>Year ${y} login cards</h1><p>Cut these out. Keep a copy somewhere safe.</p></div></div><div class="cards">${ACC.people
     .filter((p) => p.y === y)
     .map(
       (p) =>
@@ -325,7 +325,11 @@ document.addEventListener("click", (e) => {
   }
   if (b.id === "cards1") {
     $("#cards").innerHTML = cardsHtml(ctab);
-    print();
+    // wait for the logo, then print
+    $("#cards img")
+      .decode()
+      .catch(() => {})
+      .then(() => print());
   }
   if (b.id === "cogo") {
     const u = $("#cou").value,
@@ -346,11 +350,11 @@ document.addEventListener("click", (e) => {
   if (b.id === "mkcopy") {
     const a = document.createElement("a");
     a.href = URL.createObjectURL(new Blob([appCopy()], { type: "text/html" }));
-    a.download = "Oak-Hill-Coding.html";
+    a.download = "index.html";
     a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 9000);
     $("#copymsg").textContent =
-      "Saved in Downloads as Oak-Hill-Coding.html. Don’t open it there. Put it in the app folder on each computer, in place of the old one. If the name has a number in it, such as (1), take the number out.";
+      "Saved in Downloads as index.html. Don’t open it there. Put it in the app folder on each computer, in place of the old one. If the name has a number in it, such as (1), take the number out.";
   }
 });
 document.addEventListener("submit", (e) => {

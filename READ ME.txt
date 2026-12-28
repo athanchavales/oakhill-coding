@@ -3,7 +3,7 @@ OAK HILL CODING - Year 9 and Year 10
 PUT IT ON A COMPUTER
 1. Unzip this folder. Copy the whole "Oak Hill Coding" folder to each computer
    (for example, into Documents).
-2. Double-click Oak-Hill-Coding.html. It opens in the web browser (Edge or Chrome).
+2. Double-click index.html. It opens in the web browser (Edge or Chrome).
    No internet, account or installation is needed.
 
 OPEN IT LIKE AN APP (Windows)
@@ -14,7 +14,7 @@ the .html file. It is exactly the same app.
 WHAT IS IN THE FOLDER
 Keep everything together. The app will not work if the HTML file is moved on
 its own. To put it on the desktop, make a shortcut.
-  Oak-Hill-Coding.html   The page. Open this one. It also holds the logins.
+  index.html   The page. Open this one. It also holds the logins.
   css/style.css          Colours, sizes and layout
   js/app.js              Lessons, editor, saving and pages
   js/auth.js             Sign-in, names and My class
@@ -26,6 +26,7 @@ its own. To put it on the desktop, make a shortcut.
   js/project.js          Unit 5: my project
   js/base.js, pictures.js   Small helpers
   js/blockly.js          The block editor (made by others, do not edit)
+  images/                The Oak Hill logo
   fonts/                 The fonts
 
 LOGINS
@@ -57,7 +58,7 @@ ask IT to stop clearing browser data, or save a file at the end of each lesson.
 
 UPDATING
 New version of the app: replace the whole folder. Saved work stays.
-New names or logins: replace only Oak-Hill-Coding.html, using the copy you saved
+New names or logins: replace only index.html, using the copy you saved
 from My class.
 
 Blocks use Blockly (Apache 2.0). Fonts: Lexend and Source Code Pro (SIL OFL).
