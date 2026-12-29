@@ -16,6 +16,7 @@
         <span class="logo"
           ><img src="images/logo-white.png" alt="Oak Hill School" width="542" height="554" /></span
         ><a href="#units">All units</a><span id="navl"></span><a href="#portfolio" class="sonly">Portfolio</a
+        ><a href="#award" class="sonly">My award</a
         ><a href="#class" class="tonly">My class</a><a href="#teacher" class="tonly">Teacher guide</a
         ><button type="button" id="workbtn">My work</button><button type="button" id="viewbtn">My view</button
         ><button type="button" id="helpbtn">Help</button><button type="button" id="outbtn"></button>
@@ -58,7 +59,7 @@
       <div class="hb" tabindex="-1">
         <p>
           Coding lessons for Year 9 and Year 10 at Oak Hill School. The app works with no internet, and saves
-          on this computer.
+          on this computer. Version 1.2.0.
         </p>
         <details open>
           <summary>When something goes wrong</summary>
@@ -108,6 +109,13 @@
                 <td>
                   If the computer asks, press Allow. Check the headphones are plugged in. You can type it
                   instead
+                </td>
+              </tr>
+              <tr>
+                <td>A picture does not show on my website</td>
+                <td>
+                  Press <strong>Check my website</strong>. The name must match the file, such as
+                  <code>images/dog.jpg</code>
                 </td>
               </tr>
               <tr>
@@ -181,6 +189,10 @@
               finish.
             </li>
             <li>
+              <strong>My website</strong> and <strong>My award</strong> also save by themselves. To move them to
+              another computer, press <strong>Save a backup</strong> in My award.
+            </li>
+            <li>
               To move work to another computer, press <strong>My work</strong>, then
               <strong>Save my work</strong>. Open that file on the other computer.
             </li>
@@ -243,15 +255,32 @@
     <main id="certificate" hidden>
       <section class="band"><div class="in" id="certbody"></div></section>
     </main>
+    <main id="award" hidden>
+      <section class="band green">
+        <div class="in" id="awtop"></div>
+      </section>
+      <section class="band">
+        <div class="in"><p id="awmsg" class="like" role="status" hidden></p><div id="awbody"></div></div>
+      </section>
+    </main>
+    <main id="site" hidden>
+      <section class="band green" style="padding-block: 24px">
+        <div class="in" id="sitetop"></div>
+      </section>
+      <section class="band"><div class="in" id="sitebody"></div></section>
+      <input type="file" id="sitefile" accept="image/*,audio/*,video/*" multiple hidden aria-label="Pictures and media" />
+    </main>
     <main id="units" hidden>
       <section class="band green">
         <div class="in hero2">
           <div>
             <h1 id="hello"></h1>
-            <p>Make games, stories and quizzes. Your work saves on this computer.</p>
+            <p>Make games, stories, quizzes and websites. Your work saves on this computer.</p>
             <div class="row" id="resume"></div>
             <div class="row" style="margin-top: 14px">
-              <a class="btn" href="#portfolio" id="mypf">My portfolio</a
+              <a class="btn" href="#award" id="myaw">My award</a
+              ><a class="btn" href="#site" id="mysite">My website</a
+              ><a class="btn" href="#portfolio" id="mypf">My portfolio</a
               ><a class="btn" href="#certificate" id="mycert" hidden>My certificate</a>
             </div>
           </div>
@@ -281,7 +310,7 @@
             </div>
           </div>
           <div class="pad">
-            <iframe id="demo" title="The finished project, ready to play" sandbox="allow-scripts"></iframe>
+            <iframe id="demo" title="The finished project, ready to play" sandbox="allow-scripts allow-forms"></iframe>
           </div>
         </div>
       </section>
@@ -302,7 +331,7 @@
             <div class="row" id="pgo"></div>
           </div>
           <div class="pad">
-            <iframe id="pdemo" title="The page at the end of this part" sandbox="allow-scripts"></iframe>
+            <iframe id="pdemo" title="The page at the end of this part" sandbox="allow-scripts allow-forms"></iframe>
           </div>
         </div>
       </section>
@@ -399,6 +428,13 @@
                 At the end of a lesson, press <b>Save my work</b> on Reflect. The file is their game or page
                 and opens by itself, so you can keep it as evidence.
               </p>
+              <h2>Gateway awards</h2>
+              <p>
+                <b>Website 1</b> and <b>Website 2</b> get students ready for the Gateway Level 1 and Level 2
+                awards. In <a href="#class">My class</a>, press <b>Gateway awards</b> to mark evidence and see
+                which lessons cover each topic. Only Gateway can give the award, and the school must be
+                approved first.
+              </p>
               <h2>Portfolio and certificate</h2>
               <p>
                 In <a href="#class">My class</a>, press <b>Portfolio</b> to see a student’s evidence, write a
@@ -452,18 +488,24 @@
     </footer>
 
     <div id="cards"></div>
-    <script type="application/json" id="accounts">JTdCJTIycmV2JTIyJTNBJTIwMCUyQyUyMCUyMnVuaXRzJTIyJTNBJTIwJTdCJTIyOSUyMiUzQSUyMCU1QiUyMmNhdGNoJTIyJTJDJTIwJTIyZ2FtZSUyMiU1RCUyQyUyMCUyMjEwJTIyJTNBJTIwJTVCJTIyc3RvcnklMjIlMkMlMjAlMjJxdWl6JTIyJTJDJTIwJTIycHJvamVjdCUyMiU1RCU3RCUyQyUyMCUyMnBlb3BsZSUyMiUzQSUyMCU1QiU1RCU3RA==</script>
+    <script type="application/json" id="accounts">JTdCJTIycmV2JTIyJTNBMCUyQyUyMnVuaXRzJTIyJTNBJTdCJTIyOSUyMiUzQSU1QiUyMmNhdGNoJTIyJTJDJTIyZ2FtZSUyMiUyQyUyMndlYjElMjIlNUQlMkMlMjIxMCUyMiUzQSU1QiUyMnN0b3J5JTIyJTJDJTIycXVpeiUyMiUyQyUyMnByb2plY3QlMjIlMkMlMjJ3ZWIyJTIyJTVEJTdEJTJDJTIyYXclMjIlM0ExJTJDJTIycGVvcGxlJTIyJTNBJTVCJTVEJTdE</script>
     <script src="js/pictures.js"></script>
     <script src="js/base.js"></script>
+    <script src="js/film.js"></script>
     <script src="js/blockly.js"></script>
     <script src="js/blocks.js"></script>
     <script src="js/catchcode.js"></script>
     <script src="js/story.js"></script>
     <script src="js/quiz.js"></script>
     <script src="js/project.js"></script>
+    <script src="js/criteria.js"></script>
+    <script src="js/web1.js"></script>
+    <script src="js/web2.js"></script>
     <script src="js/units.js"></script>
     <script src="js/auth.js"></script>
     <script src="js/portfolio.js"></script>
+    <script src="js/site.js"></script>
+    <script src="js/award.js"></script>
     <script src="js/app.js"></script>
   </body>
 </html>

@@ -1,4 +1,4 @@
-/* The five units, and what changes between them. */
+/* The seven units, and what changes between them. Units with "award" get students ready for a Gateway award. */
 const one = (id, t) => [{ id: "lessons", p: t, t: "", d: [] }];
 const UNITS = {
   catch: {
@@ -128,6 +128,48 @@ const UNITS = {
     plan: "Students start from something that already works and change it a little each lesson. They tick the steps themselves, so ask them to show you before they tick.",
     tabs: () => ["h", "c", "j"],
     emoji: ["🌙", "🏰", "🐉", "🤖", "⚽", "🏆", "🎵", "🎬", "🍕", "🚀", "⭐", "❤️"],
+  },
+  web1: {
+    ...WEB1,
+    year: 9,
+    n: 6,
+    award: 1,
+    key: "oakhill-web1",
+    file: "my-website-lessons",
+    name: "Website 1",
+    title: "Make a website",
+    text: [
+      "22 lessons. Plan, make and test your own website. It gets you ready for the Gateway Level 1 award.",
+      "This is the practice page. You will make your own website too.",
+    ],
+    how: "Type code and collect evidence",
+    parts: one("", "Website"),
+    demo: 18,
+    last: "Look at your lessons again",
+    plan: "Each lesson has two 45-minute sessions. In the first, students learn a topic and practise it. In the second, called My award, they do it for their own website and add the evidence. Together the lessons cover every topic in the Gateway Level 1 Award in Website Design (603/6533/X).",
+    tabs: (n) => (n > 16 ? ["h", "c"] : ["h"]),
+    need: [[12, "h", /<h1>/, "a main heading", 12], [13, "h", /<\/main>/, "a main part", 13], [15, "h", /<\/header>/, "a header", 13], [15, "h", /<\/footer>/, "a footer", 13]],
+  },
+  web2: {
+    ...WEB2,
+    year: 10,
+    n: 7,
+    award: 2,
+    key: "oakhill-web2",
+    file: "my-website-lessons-2",
+    name: "Website 2",
+    title: "Make a website for a client",
+    text: [
+      "23 lessons. Plan, make and publish a website for a real client. It gets you ready for the Gateway Level 2 award.",
+      "This is the practice page. You will make your own website too.",
+    ],
+    how: "Type code and collect evidence",
+    parts: one("", "Website"),
+    demo: 18,
+    last: "Look at your lessons again",
+    plan: "Each lesson has two 45-minute sessions. In the first, students learn a topic and practise it. In the second, called My award, they do it for their own client website and add the evidence. Together the lessons cover every topic in the Gateway Level 2 Award in Website Design and Development (603/6540/7).",
+    tabs: (n) => (n === 13 ? ["h"] : n > 17 ? ["h", "c", "j"] : ["h", "c"]),
+    need: [[14, "h", /<\/main>/, "a main part", 14], [18, "h", /<\/main>/, "a main part", 14], [18, "h", /<\/form>/, "a form", 18]],
   },
 };
 for (const k in UNITS) UNITS[k].id = k;

@@ -42,6 +42,7 @@ const blk = (s) => new RegExp("((?:^|[\\n}])\\s*" + rx(s) + "\\s*\\{)([^}]*)\\}"
 
 /* put one choice into the code: swap an old choice, or insert in the right place */
 function put(s, k, code) {
+  if (!s.o) return code;
   const v = s.o[k];
   if (s.css) {
     const [sel, p] = s.css,
@@ -55,6 +56,7 @@ function put(s, k, code) {
     return code.replace(blk(sel), (x, g) => g + b + "}");
   }
   const t = v[1];
+  if (s.fx && !s.re.test(code)) return s.fx(code);
   if (s.re.test(code)) {
     const n = s.f ? s.f(t) : t;
     return code.replace(s.re, (m, g) => (typeof g === "string" ? g : "") + n);
@@ -176,6 +178,9 @@ let card = 0,
 const pics = (s) => s.replace(/src="([^"]+)"/g, (m, f) => (PIC[f] ? `src="${PIC[f]}"` : m));
 const ST = "<scr" + "ipt>",
   EN = "</scr" + "ipt>";
+/* in the website lessons, links and forms say what they would do, and stay on the practice page */
+const GUARD =
+  'addEventListener("click",(e)=>{const a=e.target.closest("a,area");if(!a)return;const h=a.getAttribute("href")||"";if(h.startsWith("#"))return;e.preventDefault();note("This link goes to: "+h)});addEventListener("submit",(e)=>{if(e.defaultPrevented)return;e.preventDefault();note("The form would be sent now.")});function note(t){let n=document.getElementById("oh-note");if(!n){n=document.createElement("div");n.id="oh-note";n.style="position:fixed;left:8px;right:8px;bottom:8px;background:#f4bd3a;color:#1d1600;padding:10px 14px;border-radius:10px;font:16px Verdana";document.documentElement.append(n)}n.textContent=t;clearTimeout(note.t);note.t=setTimeout(()=>n.remove(),4000)}';
 const page = (y, safe) =>
   ((x) =>
     '<!DOCTYPE html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width">\n<title>My page</title>\n<style>\n' +
@@ -184,6 +189,7 @@ const page = (y, safe) =>
     "</style>\n</head>\n<body>\n" +
     pics(x.h) +
     (U.kit && x.j.trim() ? ST + U.kit + EN + "\n" : "") +
+    (safe && U.award ? ST + GUARD + EN : "") +
     (safe
       ? ST +
         'onerror=(m)=>{parent.postMessage({muddle:String(m)},"*")};addEventListener("load",()=>{const b=document.body,send=()=>{const h=Math.ceil(b.getBoundingClientRect().bottom+scrollY+20);document.documentElement.style.overflow=h>2600?"auto":"hidden";parent.postMessage({fit:h,id:' +
@@ -296,6 +302,7 @@ function carry(n) {
 function gaps() {
   const g = (U.need || []).filter(([n, t, q]) => cur >= n && !q.test(code()[t])),
     el = $("#gap");
+  if (!el) return;
   el.hidden = !g.length;
   const h = g.length
     ? '<p style="margin:0 0 8px"><b>Your page still needs:</b></p><ul style="margin:0 0 10px">' +
@@ -310,7 +317,7 @@ const code = () => S.code[slot()] || fresh();
 const tabsFor = () => U.tabs(cur);
 const blockEd = () => `<div><div id="bk"></div>
 <div class="row tools"><button type="button" id="undo">Undo</button><button type="button" id="reset">Start again</button>${cur > 0 ? '<button type="button" id="ready">Use a ready-made game</button>' : ""}</div>
-<p class="bin">To take a block out, drag it back to the grey box on the left.</p><p id="msg" role="status" hidden></p></div><div class="view"><h3>Your game</h3><iframe id="view" title="Your game, live" sandbox="allow-scripts"></iframe></div>`;
+<p class="bin">To take a block out, drag it back to the grey box on the left.</p><p id="msg" role="status" hidden></p></div><div class="view"><h3>Your game</h3><iframe id="view" title="Your game, live" sandbox="allow-scripts allow-forms"></iframe></div>`;
 const editor = () =>
   U.blocks
     ? blockEd()
@@ -320,7 +327,7 @@ const editor = () =>
 <div class="ed"><pre id="paint" aria-hidden="true"></pre><textarea id="src" aria-label="Your code" spellcheck="false" autocapitalize="off" autocorrect="off" autocomplete="off"></textarea></div>
 <div class="keys" aria-label="Code keys">${["<", ">", "/", '"', "=", "{", "}", "(", ")", ";", "#"].map((k) => `<button type="button" data-key="${E(k)}">${E(k)}</button>`).join("")}</div>${U.emoji ? `<div class="keys emo" aria-label="Picture keys">${U.emoji.map((k) => `<button type="button" data-key="${k}">${k}</button>`).join("")}</div>` : ""}
 <div class="row tools"><button type="button" id="undo">Undo</button><button type="button" id="reset">Start again</button>${cur > 0 ? '<button type="button" id="ready">Use a ready-made page</button>' : ""}</div>
-<p id="msg" role="status" hidden></p></div><div class="view"><h3>Your page</h3><iframe id="view" title="Your page, live" sandbox="allow-scripts"></iframe></div>`;
+<p id="msg" role="status" hidden></p></div><div class="view"><h3>Your page</h3><iframe id="view" title="Your page, live" sandbox="allow-scripts allow-forms"></iframe></div>`;
 let deb;
 /* ---------- block editor ---------- */
 let ws = null,
@@ -393,6 +400,7 @@ function loadBlocks(j) {
   ws.clearUndo();
   ws.scroll(16, 10);
 }
+/* lessons with an example page have no editor */
 function fillBlocks(force) {
   if (!$("#bk")) return;
   marks();
@@ -537,14 +545,19 @@ const PI = [
   '<path d="M4 20l1-5L16 4l4 4L9 19z"/>',
   '<path d="M4 13l5 5L20 6"/>',
   '<circle cx="12" cy="12" r="9"/><path d="M8 14q4 4 8 0M9 9.500v.1M15 9.500v.1"/>',
+  '<circle cx="12" cy="9" r="6"/><path d="M8.500 14L7 22l5-3 5 3-1.500-8"/>',
 ];
-const PH = [
+const PH5 = [
   ["Spark", 5],
   ["Question", 5],
   ["Make", 25],
   ["Check", 5],
   ["Reflect", 5],
 ];
+/* the website units have a second session, for the Gateway award */
+let PH = PH5;
+const PHA = [...PH5, ["My award", 45]];
+const lookOf = (l) => (l.look === "done" ? finish(U.demo) : l.look);
 const snippet = (s) => {
   if (!s.css) return s.o[0][1].trim();
   const [a, p] = s.css,
@@ -579,7 +592,9 @@ function stepHtml(s, i) {
 function stage() {
   const l = L[cur],
     el = $("#stage");
-  $("#lesson").classList.toggle("wide", phase === 2);
+  PH = U.award ? PHA : PH5;
+  if (phase >= PH.length) phase = 0;
+  $("#lesson").classList.toggle("wide", phase === 2 && !l.look);
   $("#lt").textContent = `${cur + 1}. ${l.t}`;
   $("#ph").innerHTML = PH.map(
     ([n, m], i) =>
@@ -591,14 +606,18 @@ function stage() {
       `<button type="button" class="go" data-ph="${phase + 1}">Next: ${PH[phase + 1]?.[0]}</button>`,
     );
   if (phase === 0) {
-    el.innerHTML = `<div class="ask">${say(l.goal + " " + l.spark)}<div><h2>${E(l.goal)}</h2><p style="margin-top:10px">${E(l.spark)}</p></div></div><div class="two"><div><h3>Before</h3><iframe id="f1" title="Page before this lesson" sandbox="allow-scripts"></iframe></div><div><h3>After</h3><iframe id="f2" title="Page after this lesson" sandbox="allow-scripts"></iframe></div></div>${next}`;
+    el.innerHTML = `<div class="ask">${say(l.goal + " " + l.spark)}<div><h2>${E(l.goal)}</h2><p style="margin-top:10px">${E(l.spark)}</p></div></div><div class="two"><div><h3>Before</h3><iframe id="f1" title="Page before this lesson" sandbox="allow-scripts allow-forms"></iframe></div><div><h3>After</h3><iframe id="f2" title="Page after this lesson" sandbox="allow-scripts allow-forms"></iframe></div></div>${next}`;
     if (U.id === "project") {
       const three = cur === 0;
       $(".two", el).outerHTML = three
-        ? `<div class="trio3">${PICKS.map((x, i) => `<div><h3>${x[1]}</h3><iframe id="f${i}" title="${x[1]}" sandbox="allow-scripts"></iframe></div>`).join("")}</div>`
-        : `<div class="two"><div><h3>Your project so far</h3><iframe id="f1" title="Your project so far" sandbox="allow-scripts"></iframe></div></div>`;
+        ? `<div class="trio3">${PICKS.map((x, i) => `<div><h3>${x[1]}</h3><iframe id="f${i}" title="${x[1]}" sandbox="allow-scripts allow-forms"></iframe></div>`).join("")}</div>`
+        : `<div class="two"><div><h3>Your project so far</h3><iframe id="f1" title="Your project so far" sandbox="allow-scripts allow-forms"></iframe></div></div>`;
       if (three) PICKS.forEach((x, i) => show($("#f" + i), x[3]()));
       else show($("#f1"), code());
+    } else if (l.look) {
+      $(".two", el).outerHTML =
+        `<div class="lookbox"><iframe id="f1" title="${l.look === "done" ? "The finished practice page" : "An example to look at"}" sandbox="allow-scripts allow-forms"></iframe></div>`;
+      show($("#f1"), lookOf(l));
     } else {
       show($("#f1"), begin(cur));
       show($("#f2"), finish(cur));
@@ -640,7 +659,7 @@ function stage() {
     hist = [];
     typing = 0;
     el.innerHTML = `<div class="make"><div><div class="row" style="margin-bottom:20px" role="group" aria-label="How to work">${[
-      ["type", U.blocks ? "Make it" : U.id === "project" ? "My project" : "Type it"],
+      ["type", U.blocks ? "Make it" : U.id === "project" ? "My project" : l.look ? "Try it" : "Type it"],
       ["more", "Go further"],
     ]
       .map(
@@ -649,8 +668,16 @@ function stage() {
       )
       .join(
         "",
-      )}</div>${S.view.all ? "" : `<div class="pos" role="group" aria-label="Steps">${l.s.map((x, i) => `<button type="button" id="sk${i}" data-step="${i}" aria-label="Step ${i + 1}" ${i === step ? 'aria-current="step"' : ""}>${i + 1}</button>`).join("")}${S.lvl === "more" ? `<button type="button" data-step="3" aria-label="Go further" ${step === 3 ? 'aria-current="step"' : ""}>+</button>` : ""}</div>`}${l.s.map(stepHtml).join("")}${S.lvl === "more" ? `<div class="step" ${S.view.all || step === 3 ? "" : "hidden"}><div class="hd"><b>Go further: ${E(l.x[0])}</b>${say(l.x[0])}</div>${l.x[1] ? `<pre class="eg">${E(l.x[1])}</pre>` : ""}</div>` : ""}</div><div class="work ${U.blocks ? "bw" : ""}">${editor()}</div></div>${next}`;
-    if (U.blocks) {
+      )}</div>${S.view.all ? "" : `<div class="pos" role="group" aria-label="Steps">${l.s.map((x, i) => `<button type="button" id="sk${i}" data-step="${i}" aria-label="Step ${i + 1}" ${i === step ? 'aria-current="step"' : ""}>${i + 1}</button>`).join("")}${S.lvl === "more" ? `<button type="button" data-step="3" aria-label="Go further" ${step === 3 ? 'aria-current="step"' : ""}>+</button>` : ""}</div>`}${l.s.map(stepHtml).join("")}${S.lvl === "more" ? `<div class="step" ${S.view.all || step === 3 ? "" : "hidden"}><div class="hd"><b>Go further: ${E(l.x[0])}</b>${say(l.x[0])}</div>${l.x[1] ? `<pre class="eg">${E(l.x[1])}</pre>` : ""}</div>` : ""}</div><div class="work ${U.blocks ? "bw" : ""}">${
+      l.look
+        ? `<div class="view" style="grid-column:1/-1"><h3>Look at this${l.look2 ? '<button type="button" id="look2" style="margin-left:auto">Show the tidy page</button>' : ""}</h3><iframe id="view" title="An example to look at" sandbox="allow-scripts allow-forms"></iframe></div>`
+        : editor()
+    }</div></div>${next}`;
+    if (l.look) {
+      dropBlocks();
+      show($("#view"), lookOf(l));
+      marks();
+    } else if (U.blocks) {
       startBlocks();
       fillBlocks(true);
     } else {
@@ -664,12 +691,18 @@ function stage() {
       k = l.s.map((s, i) => isOk(s, x, i)),
       all = k.every(Boolean);
     mark();
-    el.innerHTML = `<div class="ask">${say(all ? "Everything works. Try it out." : "Some steps are not finished yet.")}<h2>${all ? (U.id === "project" ? "All done!" : "Everything works!") : `${k.filter(Boolean).length} of 3 steps ${U.id === "project" ? "done" : "work"}`}</h2></div><div class="two chkg"><div><ul class="chk">${l.s.map((s, i) => `<li><span class="tick ${k[i] ? "done" : ""}" role="img" aria-label="${k[i] ? "Done" : "Not done yet"}">${TICK}</span>${E(s.q.replace(" Then press your button!", ""))}</li>`).join("")}</ul>${all ? "" : '<button type="button" data-ph="2">Go back and fix it</button>'}</div><iframe id="f1" title="Your page" sandbox="allow-scripts"></iframe></div>${next}`;
-    show($("#f1"), x);
+    el.innerHTML = `<div class="ask">${say(all ? (l.look ? "All done." : "Everything works. Try it out.") : "Some steps are not finished yet.")}<h2>${all ? (U.id === "project" || l.look ? "All done!" : "Everything works!") : `${k.filter(Boolean).length} of 3 steps ${U.id === "project" || l.look ? "done" : "work"}`}</h2></div><div class="two chkg"><div><ul class="chk">${l.s.map((s, i) => `<li><span class="tick ${k[i] ? "done" : ""}" role="img" aria-label="${k[i] ? "Done" : "Not done yet"}">${TICK}</span>${E(s.q.replace(" Then press your button!", ""))}</li>`).join("")}</ul>${all ? "" : `<button type="button" data-ph="2">${l.look ? "Go back and finish" : "Go back and fix it"}</button>`}</div><iframe id="f1" title="Your page" sandbox="allow-scripts allow-forms"></iframe></div>${next}`;
+    show($("#f1"), l.look ? lookOf(l) : x);
   }
   if (phase === 4) {
     const fin = mark();
-    el.innerHTML = `<div class="ask">${say("How did it go? Tap a face: got it, nearly, or need help.")}<h2>How did it go?</h2></div><div class="row face">${FACES.map((f, i) => `<button type="button" data-face="${i}" class="${S.face[cur] === i ? "on" : ""}" aria-pressed="${S.face[cur] === i}">${face(i)}${f[0]}</button>`).join("")}</div><div class="ask" style="margin-top:32px">${say("Show someone what you made. Tell them one thing you did.")}<p style="font-size:20px;margin:8px 0">Show someone what you made. Tell them one thing you did.</p></div><div class="row"><button type="button" id="keepbtn">Save my work</button></div>${fin ? "" : `<div class="like" style="margin-top:20px">${say("The next lesson is locked. Get all three ticks to open it.")}<p>${LOCK} The next lesson is locked. Get all three ticks to open it.</p></div>`}${end(!fin ? '<button type="button" class="go" data-ph="2">Go back and finish</button>' : cur < L.length - 1 ? `<a class="btn go" href="#lesson-${cur + 2}">Next lesson</a>` : '<a class="btn go" href="#home">Finish</a>')}`;
+    el.innerHTML = `<div class="ask">${say("How did it go? Tap a face: got it, nearly, or need help.")}<h2>How did it go?</h2></div><div class="row face">${FACES.map((f, i) => `<button type="button" data-face="${i}" class="${S.face[cur] === i ? "on" : ""}" aria-pressed="${S.face[cur] === i}">${face(i)}${f[0]}</button>`).join("")}</div><div class="ask" style="margin-top:32px">${say(l.look ? "Tell someone one thing you found out." : "Show someone what you made. Tell them one thing you did.")}<p style="font-size:20px;margin:8px 0">${l.look ? "Tell someone one thing you found out." : "Show someone what you made. Tell them one thing you did."}</p></div><div class="row"><button type="button" id="keepbtn">Save my work</button></div>${fin ? "" : `<div class="like" style="margin-top:20px">${say("The next lesson is locked. Get all three ticks to open it.")}<p>${LOCK} The next lesson is locked. Get all three ticks to open it.</p></div>`}${end(!fin ? '<button type="button" class="go" data-ph="2">Go back and finish</button>' : U.award ? '<button type="button" class="go" data-ph="5">Next: My award</button>' : cur < L.length - 1 ? `<a class="btn go" href="#lesson-${cur + 2}">Next lesson</a>` : '<a class="btn go" href="#home">Finish</a>')}`;
+  }
+  if (phase === 5) {
+    const w = l.aw,
+      fin = mark(),
+      text = "Now do it for your award. " + w.do.join(" ");
+    el.innerHTML = `<div class="ask">${say(text)}<h2>Now do it for your award</h2></div><ol class="awdo">${w.do.map((x) => `<li>${E(x)}</li>`).join("")}</ol><div class="row">${w.c.map((c) => `<a class="btn go" href="#award-${c}${w.tool ? "-" + w.tool : ""}">Open ${c}: ${E(AWARDS[U.award].c.find((x) => x.id === c).t)}</a>`).join("")}${w.site ? '<a class="btn" href="#site">Open My website</a>' : ""}</div><p style="margin-top:24px">This takes one lesson or more. You can come back to it at any time.</p>${end(!fin ? '<button type="button" class="go" data-ph="2">Go back and finish the steps</button>' : cur < L.length - 1 ? `<a class="btn go" href="#lesson-${cur + 2}">Next lesson</a>` : '<a class="btn go" href="#award">My award</a>')}`;
   }
 }
 function answer(i) {
@@ -745,7 +778,7 @@ function home() {
     return;
   }
   $("#list").innerHTML =
-    `<h2>Three parts, one game</h2><div class="trio">${PARTS.map((q) => `<a href="#${q.id}"><iframe title="" tabindex="-1" sandbox="allow-scripts"></iframe><div class="tx"><h3>${q.p}</h3><p>${q.t.replace(q.p + " ", "").replace(/^./, (c) => c.toUpperCase())}.</p><p><b>${done(q.p)} of ${of(q.p).length} lessons finished</b></p></div></a>`).join("")}</div>`;
+    `<h2>Three parts, one game</h2><div class="trio">${PARTS.map((q) => `<a href="#${q.id}"><iframe title="" tabindex="-1" sandbox="allow-scripts allow-forms"></iframe><div class="tx"><h3>${q.p}</h3><p>${q.t.replace(q.p + " ", "").replace(/^./, (c) => c.toUpperCase())}.</p><p><b>${done(q.p)} of ${of(q.p).length} lessons finished</b></p></div></a>`).join("")}</div>`;
   $$("#list iframe").forEach((f, i) => show(f, finish(of(PARTS[i].p).at(-1))));
 }
 /* ---------- the front page: every unit, and who is playing ---------- */
@@ -761,21 +794,23 @@ function units() {
   $("#hello").textContent = `Hello, ${nameOf(p)}!`;
   $("#hellop").textContent = p.pic;
   $("#mypf").hidden = p.role !== "s";
+  $("#myaw").hidden = $("#mysite").hidden = p.role !== "s" || !mayUse.some((u) => UNITS[u].award);
   $("#mycert").hidden = !ls("oakhill-cert-" + who);
   $("#rename").hidden = p.role !== "s";
   $("#rename").textContent = noName(p) ? "Type my name" : "Change my name";
   $("#resume").innerHTML = mayUse.includes(last)
     ? `<a class="btn go" href="#home" data-unit="${last}">Carry on: ${E(UNITS[last].title)}</a>`
     : `<a class="btn go" href="#home" data-unit="${mayUse[0]}">Start: ${E(UNITS[mayUse[0]].title)}</a>`;
+  const yearOf = (u) => (p.role === "s" ? p.y : u.year);
   $("#ulist").innerHTML = [9, 10]
-    .filter((y) => mayUse.some((u) => UNITS[u].year === y))
+    .filter((y) => mayUse.some((u) => yearOf(UNITS[u]) === y))
     .map(
       (y) =>
         `<h2>Year ${y}</h2><div class="trio us">${Object.values(UNITS)
-          .filter((u) => u.year === y && mayUse.includes(u.id))
+          .filter((u) => yearOf(u) === y && mayUse.includes(u.id))
           .map(
             (u) =>
-              `<a href="#home" data-unit="${u.id}"><iframe title="" tabindex="-1" sandbox="allow-scripts" data-for="${u.id}"></iframe><div class="tx"><h3>${u.n}. ${E(u.title)}</h3><p>${u.how}. ${u.L.length} lessons.</p><div class="bar" role="img" aria-label="${doneIn(u.id)} of ${u.L.length} lessons finished"><i style="width:${(100 * doneIn(u.id)) / u.L.length}%"></i></div><p><b>${doneIn(u.id)} of ${u.L.length} finished</b></p></div></a>`,
+              `<a href="#home" data-unit="${u.id}"><iframe title="" tabindex="-1" sandbox="allow-scripts allow-forms" data-for="${u.id}"></iframe><div class="tx"><h3>${u.n}. ${E(u.title)}</h3><p>${u.how}. ${u.L.length} lessons.${u.award ? ` Gateway Level ${u.award}.` : ""}</p><div class="bar" role="img" aria-label="${doneIn(u.id)} of ${u.L.length} lessons finished"><i style="width:${(100 * doneIn(u.id)) / u.L.length}%"></i></div><p><b>${doneIn(u.id)} of ${u.L.length} finished</b></p></div></a>`,
           )
           .join("")}</div>`,
     )
@@ -829,7 +864,9 @@ function part(id) {
 function teacher() {
   $("#tu").textContent = `Year ${U.year}: ${U.title}`;
   $("#tplan").textContent = U.plan;
-  $("#tlen").textContent = `${L.length} lessons of 45 minutes: ${L.length / 2} weeks at two lessons a week.`;
+  $("#tlen").textContent = U.award
+    ? `${L.length} lessons, with two 45-minute sessions in each: ${L.length} weeks at two sessions a week.`
+    : `${L.length} lessons of 45 minutes: ${L.length / 2} weeks at two lessons a week.`;
   $("#tpick").innerHTML = Object.values(UNITS)
     .map(
       (u) =>
@@ -847,7 +884,7 @@ function teacher() {
   $("#opened").textContent = "";
   $("#plans").innerHTML = L.map(
     (l, i) =>
-      `<details><summary>${i + 1}. ${E(l.t)} (${l.p})</summary><dl><dt>Goal</dt><dd>${E(l.goal)}</dd><dt>Spark: ask</dt><dd>${E(l.spark)}</dd><dt>Teach</dt><dd>${T[i].a.slice(1).map(M).join(" ")}</dd><dt>Compare</dt><dd>${M(T[i].l)}</dd>${T[i].act ? `<dt>Act it out</dt><dd>${E(T[i].act)}</dd>` : ""}${JS[i] ? `<dt>Act it out</dt><dd>${E(JS[i].act)}</dd><dt>Say the code</dt><dd>${JS[i].en.map((x, k) => `${k + 1}. ${E(x)}`).join("<br>")}</dd>` : ""}<dt>Question</dt><dd>${E(l.quiz[0])} ${E(l.quiz[3])}</dd><dt>Make</dt><dd>${l.s.map((s) => E(s.q)).join(" ")}</dd>${l.s[0].o ? `<dt>Code used</dt><dd><pre class="eg">${E(l.s.map((s) => (s.css ? `${s.css[0]} { ${s.css[1]}: ${s.o[0]}; }` : s.o[0][1].trim())).join("\n"))}</pre></dd>` : l.s[0].bk ? `<dt>Blocks used</dt><dd>${BY[i].map((b) => E(BK[b][1].replace(/%\d/g, "…"))).join("<br>")}</dd>` : ""}<dt>Go further</dt><dd>${E(l.x[0])} <code>${E(l.x[1])}</code></dd>${T[i].d.length ? `<dt>Know more</dt><dd>${T[i].d.map(M).join(" ")}</dd>` : ""}<dt>Watch for</dt><dd>${E(l.watch)}</dd><dt>Words</dt><dd>${l.w.map((w) => E(w[0])).join(", ")}</dd></dl></details>`,
+      `<details><summary>${i + 1}. ${E(l.t)} (${l.p})</summary><dl><dt>Goal</dt><dd>${E(l.goal)}</dd><dt>Spark: ask</dt><dd>${E(l.spark)}</dd><dt>Teach</dt><dd>${T[i].a.slice(1).map(M).join(" ")}</dd><dt>Compare</dt><dd>${M(T[i].l)}</dd>${T[i].act ? `<dt>Act it out</dt><dd>${E(T[i].act)}</dd>` : ""}${JS[i] ? `<dt>Act it out</dt><dd>${E(JS[i].act)}</dd><dt>Say the code</dt><dd>${JS[i].en.map((x, k) => `${k + 1}. ${E(x)}`).join("<br>")}</dd>` : ""}<dt>Question</dt><dd>${E(l.quiz[0])} ${E(l.quiz[3])}</dd><dt>Make</dt><dd>${l.s.map((s) => E(s.q)).join(" ")}</dd>${l.s[0].o ? `<dt>Code used</dt><dd><pre class="eg">${E(l.s.map((s) => (s.css ? `${s.css[0]} { ${s.css[1]}: ${s.o[0]}; }` : s.o[0][1].trim())).join("\n"))}</pre></dd>` : l.s[0].bk ? `<dt>Blocks used</dt><dd>${BY[i].map((b) => E(BK[b][1].replace(/%\d/g, "…"))).join("<br>")}</dd>` : ""}<dt>Go further</dt><dd>${E(l.x[0])}${l.x[1] ? ` <code>${E(l.x[1])}</code>` : ""}</dd>${l.aw ? `<dt>My award</dt><dd><b>${l.aw.c.join(" and ")}.</b> ${l.aw.do.map(E).join(" ")}</dd>` : ""}${T[i].d.length ? `<dt>Know more</dt><dd>${T[i].d.map(M).join(" ")}</dd>` : ""}<dt>Watch for</dt><dd>${E(l.watch)}</dd><dt>Words</dt><dd>${l.w.map((w) => E(w[0])).join(", ")}</dd></dl></details>`,
   ).join("");
   $("#log").innerHTML = L.map(
     (l, i) =>
@@ -865,6 +902,8 @@ function route(keep) {
         : (k === "class" && teacherIn()) ||
             (["portfolio", "certificate"].includes(k) && person(who).role === "s")
           ? k
+          : k === "site" || /^award(-|$)/.test(k)
+            ? k.split("-")[0]
           : k === "teacher" && !teacherIn()
             ? "units"
             : m && L[m[1] - 1] && !blocked
@@ -879,15 +918,17 @@ function route(keep) {
   stopRec(true);
   dropBlocks();
   $("#stage").innerHTML = "";
-  $("#navl").hidden = ["units", "teacher", "class", "signin", "portfolio", "certificate"].includes(v);
+  $("#navl").hidden = ["units", "teacher", "class", "signin", "portfolio", "certificate", "award", "site"].includes(v);
   chrome1();
   $$("main").forEach((x) => (x.hidden = x.id !== v));
   $$("nav a").forEach((a) => {
     const on =
       a.hash ===
       "#" +
-        (["signin", "class", "portfolio"].includes(v)
+        (["signin", "class", "portfolio", "award"].includes(v)
           ? v
+          : v === "site"
+            ? "award"
           : v === "certificate"
             ? "portfolio"
             : v === "lesson" || blocked
@@ -918,6 +959,8 @@ function route(keep) {
     portfolioPage();
   }
   if (v === "certificate") certPage();
+  if (v === "award") awardPage(k);
+  if (v === "site") sitePage();
   if (v === "class") classPage();
   if (v === "units") units();
   if (v === "home") home();
@@ -1002,6 +1045,7 @@ document.addEventListener("click", async (e) => {
   if (d.self) {
     const k = cur + "-" + d.self;
     S.tick[k] ? delete S.tick[k] : (S.tick[k] = 1);
+    if (U.award) S.code[slot()] = code();
     save();
     marks();
     mark();
@@ -1079,6 +1123,12 @@ document.addEventListener("click", async (e) => {
     s.focus();
     s.setRangeText(d.key, s.selectionStart, s.selectionEnd, "end");
     typed();
+  }
+  if (b.id === "look2") {
+    const tidy = b.textContent.includes("tidy");
+    show($("#view"), tidy ? L[cur].look2 : L[cur].look);
+    b.textContent = tidy ? "Show the messy page" : "Show the tidy page";
+    return;
   }
   if (b.id === "undo" && U.blocks) return ws?.undo(false);
   if (b.id === "undo" && hist.length) {
@@ -1185,7 +1235,7 @@ function readWork(text) {
   if (d?.course !== U.key) return null;
   const o = { code: {}, done: {}, face: {}, lvl: d.lvl === "more" ? "more" : "type", own: 1, tick: {} };
   if (PICKS.some((x) => x[0] === d.pick)) o.pick = d.pick;
-  for (const k in d.tick || {}) if (/^\d-\d$/.test(k)) o.tick[k] = 1;
+  for (const k in d.tick || {}) if (/^\d{1,2}-\d$/.test(k)) o.tick[k] = 1;
   o.open = Math.min(L.length - 1, Math.max(0, Math.floor(+d.open) || 0));
   for (let i = 0; i < L.length; i++) {
     const c = d.code?.["l" + i];

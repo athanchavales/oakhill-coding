@@ -89,6 +89,8 @@ function itemHtml(x) {
         ? `<audio controls src="${url}"></audio>`
         : `<img src="${url}" alt="Picture added on ${longDay(x.at)}">`;
   }
+  if (x.kind === "site")
+    body = `<p><b>${E(x.title)}</b><br>${x.files.filter((f) => f.n.endsWith(".html")).length} pages</p><button type="button" data-pfopen="${x.id}">Look at it</button>`;
   if (x.kind === "work")
     body = `<p><b>${E(x.title)}</b></p><button type="button" data-pfopen="${x.id}">Look at it</button>`;
   return `<li class="pfi pf-${x.kind}">${body}<div class="row">${by}${bin}</div></li>`;
@@ -143,6 +145,7 @@ ${peeking() ? `<form class="pft" data-pfsign="${s.id}"><label>Teacher’s note (
 async function addItem(x, msg) {
   try {
     await db.add({ who, at: Date.now(), by: peeking() ? me.name : "", ...x });
+    if (/^a\d/.test(x.sec)) return await awardRefresh(msg);
     await portfolioPage(msg);
     $("#pf-" + x.sec).scrollIntoView({ block: "nearest" });
   } catch (e) {
@@ -233,7 +236,7 @@ async function portfolioFile() {
           ? `<p><audio controls src="${await dataUrl(x)}"></audio></p>`
           : x.kind === "pic"
             ? `<p><img alt="Picture" src="${await dataUrl(x)}"></p>`
-            : `<h3>${E(x.title)}</h3><iframe title="${E(x.title)}" sandbox="allow-scripts" srcdoc="${E(x.html)}"></iframe>${x.code ? `<details><summary>The code</summary><pre>${E(x.code)}</pre></details>` : ""}`
+            : `<h3>${E(x.title)}</h3><iframe title="${E(x.title)}" sandbox="allow-scripts allow-forms" srcdoc="${E(x.html)}"></iframe>${x.code ? `<details><summary>The code</summary><pre>${E(x.code)}</pre></details>` : ""}`
     }</li>`;
   let out = "";
   for (const [n, s] of PF.entries()) {
@@ -261,7 +264,7 @@ async function portfolioFile() {
 
 /* ---------- the certificate ---------- */
 const certUnits = (id) =>
-  ACC.units[person(id).y].map((u) => ({ u, n: doneOf(id, u), of: UNITS[u].L.length }));
+  unitsOf(id).map((u) => ({ u, n: doneOf(id, u), of: UNITS[u].L.length }));
 const certHtml = (c1) => {
   const all = c1.units.filter((x) => x.n >= x.of),
     some = c1.units.filter((x) => x.n && x.n < x.of);
@@ -330,13 +333,15 @@ document.addEventListener("click", async (e) => {
     const x = (await db.of(who)).find((y) => y.id === +d.pfopen),
       li = b.closest("li");
     if (!x || li.querySelector("iframe")) return;
-    b.insertAdjacentHTML("afterend", `<iframe title="${E(x.title)}" sandbox="allow-scripts"></iframe>`);
+    if (x.kind === "site") return siteViewer(b, x);
+    b.insertAdjacentHTML("afterend", `<iframe title="${E(x.title)}" sandbox="allow-scripts allow-forms"></iframe>`);
     li.querySelector("iframe").srcdoc = x.html;
     b.remove();
   }
-  if (d.pfdel && confirm("Take this out of the portfolio? This cannot be undone.")) {
+  if (d.pfdel && confirm("Take this out? This cannot be undone.")) {
     await db.del(+d.pfdel);
-    portfolioPage("Taken out.");
+    if ($("#portfolio").hidden) awardRefresh("Taken out.");
+    else portfolioPage("Taken out.");
   }
   if (b.id === "pfsave") {
     try {

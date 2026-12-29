@@ -13,10 +13,20 @@ const ls = (k) => {
 const pack = (o) => btoa(encodeURIComponent(JSON.stringify(o)));
 const unpack = (s) => JSON.parse(decodeURIComponent(atob(s.trim())));
 const DEF = unpack(document.getElementById("accounts").textContent);
-let ACC = (() => {
-  const a = ls("oakhill-accounts");
-  return a?.rev > DEF.rev && a.people?.length ? a : DEF;
-})();
+/* logins made before version 1.2 don't list the website units, so add them once */
+const addWeb = (a) => {
+  if (a.people?.length && !a.aw) {
+    a.units = { 9: [...new Set([...a.units[9], "web1"])], 10: [...new Set([...a.units[10], "web2"])] };
+    a.aw = 1;
+  }
+  return a;
+};
+let ACC = addWeb(
+  (() => {
+    const a = ls("oakhill-accounts");
+    return a?.rev > DEF.rev && a.people?.length ? a : DEF;
+  })(),
+);
 const INSTALLED = document.documentElement.dataset.app === "installed";
 const WEB = INSTALLED || !DEF.people.length; // logins are changed with a private logins file
 if (window.oakhillApp) {
@@ -43,10 +53,19 @@ try {
 } catch (e) {}
 const teacherIn = () => me?.role === "t",
   peeking = () => teacherIn() && who !== me.id;
-const allowed = () => {
-  const p = person(who);
-  return !p ? [] : p.role === "t" ? Object.keys(UNITS) : ACC.units[p.y];
+/* Year 9 work towards Level 1 and Year 10 towards Level 2. A teacher can change it for one student */
+const levelOf = (id) => {
+  const p = person(id);
+  if (!p || p.role === "t") return U.award || 1;
+  return ls("oakhill-level-" + id) || (p.y === 9 ? 1 : 2);
 };
+const unitsOf = (id) => {
+  const p = person(id);
+  if (!p) return [];
+  if (p.role === "t") return Object.keys(UNITS);
+  return ACC.units[p.y].map((u) => (UNITS[u].award ? "web" + levelOf(id) : u)).filter((u, i, a) => a.indexOf(u) === i);
+};
+const allowed = () => unitsOf(who);
 /* read a logins file, and check every part before using it */
 function readLogins(text) {
   try {
@@ -78,6 +97,7 @@ function readLogins(text) {
       if (!(units[y] = (a.units?.[y] || []).filter((u) => Object.hasOwn(UNITS, u))).length) return null;
     return {
       rev: a.rev,
+      aw: a.aw ? 1 : 0,
       units,
       people: a.people.map(({ id, role, y, name, pic, code, salt, hash }) => ({
         id,
@@ -107,7 +127,7 @@ function loadLogins(file, tell) {
     if (!store("oakhill-accounts", a))
       return tell("This browser will not keep the logins. Ask IT to allow this site to save data.");
     store("oakhill-saved", a.rev);
-    ACC = a;
+    ACC = addWeb(a);
     if (me && person(me.id)) {
       me = person(me.id);
       classPage();
@@ -284,6 +304,7 @@ function chrome1() {
 
 /* ---------- My class (teachers only) ---------- */
 let ctab = 9;
+const cellUnit = (id, u) => (UNITS[u].award ? "web" + levelOf(id) : u);
 const workOf = (id, u) => ls(UNITS[u].key + "-" + id);
 const doneOf = (id, u) => UNITS[u].L.filter((x, i) => workOf(id, u)?.done?.[i]).length;
 const day = (t1) =>
@@ -296,6 +317,7 @@ function classPage() {
   $("#ctabs").innerHTML = [
     [9, "Year 9"],
     [10, "Year 10"],
+    ["aw", "Gateway awards"],
     ["set", WEB ? "Teachers and logins" : "Teachers and copies"],
   ]
     .map(
@@ -318,6 +340,7 @@ function classPage() {
 ${WEB ? WEBCOPY() : FOLDERCOPY}`;
     return;
   }
+  if (ctab === "aw") return awardClass();
   const us = Object.values(UNITS),
     on = ACC.units[ctab],
     list = ACC.people.filter((p) => p.y === ctab);
@@ -326,7 +349,7 @@ ${WEB ? WEBCOPY() : FOLDERCOPY}`;
 <div class="ctable"><table><thead><tr><th>Student</th><th>Name</th><th>Secret pictures</th>${on.map((u) => `<th>${E(UNITS[u].name)}</th>`).join("")}<th>Last here</th><th></th></tr></thead><tbody>${list
       .map(
         (p) =>
-          `<tr><td class="big">${p.pic}</td><td><input data-name="${p.id}" value="${E(nameOf(p))}" maxlength="20" aria-label="Name for ${p.pic}"></td><td><span class="code">${picsOf(p.code)}</span> <button type="button" data-recode="${p.id}">New</button></td>${on.map((u) => `<td>${doneOf(p.id, u)} of ${UNITS[u].L.length}</td>`).join("")}<td>${day(ls("oakhill-seen-" + p.id))}</td><td><div class="row"><button type="button" data-open="${p.id}">Open work</button><button type="button" data-openpf="${p.id}">Portfolio</button><button type="button" data-opencert="${p.id}">Certificate${ls("oakhill-cert-" + p.id) ? " ✓" : ""}</button><button type="button" data-clear="${p.id}">Clear</button></div></td></tr>`,
+          `<tr><td class="big">${p.pic}</td><td><input data-name="${p.id}" value="${E(nameOf(p))}" maxlength="20" aria-label="Name for ${p.pic}"></td><td><span class="code">${picsOf(p.code)}</span> <button type="button" data-recode="${p.id}">New</button></td>${on.map((u) => `<td>${doneOf(p.id, cellUnit(p.id, u))} of ${UNITS[cellUnit(p.id, u)].L.length}</td>`).join("")}<td>${day(ls("oakhill-seen-" + p.id))}</td><td><div class="row"><button type="button" data-open="${p.id}">Open work</button><button type="button" data-openpf="${p.id}">Portfolio</button><button type="button" data-openaw="${p.id}">Award</button><button type="button" data-opencert="${p.id}">Certificate${ls("oakhill-cert-" + p.id) ? " ✓" : ""}</button><button type="button" data-clear="${p.id}">Clear</button></div></td></tr>`,
       )
       .join("")}</tbody></table></div>
 <div class="row" style="margin-top:20px"><button type="button" id="cards1" class="go">Print login cards</button></div>
@@ -394,10 +417,11 @@ document.addEventListener("click", (e) => {
   if (!teacherIn()) return;
   if (b.id === "peekx") openAs(me.id);
   if (d.ctab) {
-    ctab = +d.ctab || "set";
+    ctab = +d.ctab || d.ctab;
     classPage();
   }
   if (d.open) openAs(d.open);
+  if (d.openaw) openAs(d.openaw, "#award" + (d.c ? "-" + d.c : ""));
   if (d.openpf) openAs(d.openpf, "#portfolio");
   if (d.opencert) openAs(d.opencert, "#certificate");
   if (d.recode) {
@@ -412,7 +436,7 @@ document.addEventListener("click", (e) => {
     const p = person(d.clear);
     if (
       !confirm(
-        `Clear all of ${nameOf(p)}’s work, portfolio, certificate and typed name, on this computer? This cannot be undone.`,
+        `Clear all of ${nameOf(p)}’s work, website, award evidence, portfolio, certificate and typed name, on this computer? This cannot be undone.`,
       )
     )
       return;
@@ -424,6 +448,11 @@ document.addEventListener("click", (e) => {
       "oakhill-name",
       "oakhill-pf",
       "oakhill-cert",
+      "oakhill-level",
+      "oakhill-award-1",
+      "oakhill-award-2",
+      "oakhill-site-1",
+      "oakhill-site-2",
     ])
       localStorage.removeItem(k + "-" + p.id);
     db.clear(p.id).catch(() =>
