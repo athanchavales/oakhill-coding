@@ -154,6 +154,7 @@ const nextUp = () =>
     : Math.min(L.length - 1, Math.max(S.open || 0, ...Object.keys(S.done).map((k) => +k + 1), 0));
 const mark = () => {
   if (L[cur].s.every((s, i) => isOk(s, code(), i))) {
+    if (!S.done[cur]) S.when = { ...S.when, [cur]: Date.now() };
     S.done[cur] = 1;
     save();
   }
@@ -621,7 +622,7 @@ function stage() {
       `<div class="ask">${say(q[0] + " " + tx.map((x, i) => `${i + 1}: ${x}.`).join(" "))}<h2>${E(q[0])}</h2></div><div class="opts">${q[1].map((o, i) => `<button type="button" data-ans="${i}"><span>${o}</span></button>`).join("")}</div><div id="why" role="status"></div>`,
       `<h2>New words</h2><div class="ww">${l.w.map(word).join("")}</div>`,
       t.d.length &&
-        `<details class="know" style="margin:0" ${S.lvl === "more" ? "open" : ""}><summary>Know more</summary><div class="ask">${say(t.d.join(" "))}<ul>${t.d.map((x) => `<li>${M(x)}</li>`).join("")}</ul></div></details>`,
+        `<details class="know" style="margin:0" open><summary>Know more</summary><div class="ask">${say(t.d.join(" "))}<ul>${t.d.map((x) => `<li>${M(x)}</li>`).join("")}</ul></div></details>`,
     ].filter(Boolean);
     if (JS[cur]) C.splice(1, 0, simCard());
     sim = 0;
@@ -759,6 +760,8 @@ function units() {
     mayUse = allowed();
   $("#hello").textContent = `Hello, ${nameOf(p)}!`;
   $("#hellop").textContent = p.pic;
+  $("#mypf").hidden = p.role !== "s";
+  $("#mycert").hidden = !ls("oakhill-cert-" + who);
   $("#rename").hidden = p.role !== "s";
   $("#rename").textContent = noName(p) ? "Type my name" : "Change my name";
   $("#resume").innerHTML = mayUse.includes(last)
@@ -859,7 +862,8 @@ function route(keep) {
     v =
       !me || si.step === "name"
         ? "signin"
-        : k === "class" && teacherIn()
+        : (k === "class" && teacherIn()) ||
+            (["portfolio", "certificate"].includes(k) && person(who).role === "s")
           ? k
           : k === "teacher" && !teacherIn()
             ? "units"
@@ -872,24 +876,27 @@ function route(keep) {
                   : "home";
   if (canSpeak) speechSynthesis.cancel();
   stopTimer();
+  stopRec(true);
   dropBlocks();
   $("#stage").innerHTML = "";
-  $("#navl").hidden = ["units", "teacher", "class", "signin"].includes(v);
+  $("#navl").hidden = ["units", "teacher", "class", "signin", "portfolio", "certificate"].includes(v);
   chrome1();
   $$("main").forEach((x) => (x.hidden = x.id !== v));
   $$("nav a").forEach((a) => {
     const on =
       a.hash ===
       "#" +
-        (["signin", "class"].includes(v)
+        (["signin", "class", "portfolio"].includes(v)
           ? v
-          : v === "lesson" || blocked
-            ? U.parts
-              ? "home"
-              : partOf(m[1] - 1).id
-            : v === "part"
-              ? k
-              : v);
+          : v === "certificate"
+            ? "portfolio"
+            : v === "lesson" || blocked
+              ? U.parts
+                ? "home"
+                : partOf(m[1] - 1).id
+              : v === "part"
+                ? k
+                : v);
     on ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current");
   });
   if (v === "lesson") {
@@ -906,6 +913,11 @@ function route(keep) {
     signin();
     return scrollTo(0, 0);
   }
+  if (v === "portfolio") {
+    $("#pfbody").innerHTML = "";
+    portfolioPage();
+  }
+  if (v === "certificate") certPage();
   if (v === "class") classPage();
   if (v === "units") units();
   if (v === "home") home();

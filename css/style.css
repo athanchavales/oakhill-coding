@@ -1725,3 +1725,223 @@ body[data-role="t"] nav button {
   padding-right: 13px;
   font-size: 16px;
 }
+
+/* ========== Portfolio and certificate ========== */
+body:not([data-stu="1"]) .sonly {
+  display: none;
+}
+#portfolio .green p {
+  margin-bottom: 14px;
+}
+.pfs {
+  border-top: 4px solid var(--field);
+  padding: 26px 0 34px;
+}
+.pfs h2 {
+  margin: 0 0 6px;
+}
+.pfs .ask p {
+  margin: 0;
+}
+.pfl {
+  list-style: none;
+  margin: 18px 0;
+  padding: 0;
+  display: grid;
+  gap: 14px;
+}
+.pfi {
+  background: var(--soft);
+  border-radius: 14px;
+  padding: 16px 18px;
+  overflow-wrap: anywhere;
+}
+.pfi p {
+  margin: 0 0 10px;
+  white-space: pre-wrap;
+}
+.pfi img {
+  max-width: min(100%, 520px);
+  display: block;
+  border-radius: 10px;
+  margin-bottom: 12px;
+}
+.pfi audio {
+  width: min(100%, 460px);
+  display: block;
+  margin-bottom: 12px;
+}
+.pfi iframe {
+  width: 100%;
+  height: 560px;
+  border: 3px solid var(--line);
+  border-radius: 12px;
+  background: #fff;
+}
+.pfi .row {
+  justify-content: space-between;
+  margin: 0;
+}
+.pfby {
+  font-size: 15px;
+}
+.pfs > .row {
+  margin-top: 12px;
+}
+.pfnow {
+  margin-top: 14px;
+  min-height: 1.5em;
+}
+.pfnow button {
+  margin-left: 10px;
+}
+.pfs textarea,
+.pfs select,
+.pft input,
+#certificate input {
+  font: inherit;
+  padding: 10px 12px;
+  border: 2px solid var(--line);
+  border-radius: 10px;
+  background: #fff;
+  color: #10241b;
+  max-width: 100%;
+}
+.pfs textarea {
+  width: min(100%, 700px);
+}
+.pfs select {
+  min-width: 0;
+  flex: 0 1 auto;
+}
+.pft input {
+  width: min(100%, 520px);
+}
+#certificate input {
+  width: 380px;
+}
+.pft {
+  display: flex;
+  gap: 12px;
+  align-items: end;
+  flex-wrap: wrap;
+  margin-top: 14px;
+}
+.pft label {
+  flex: 0 1 520px;
+}
+.recdot::before {
+  content: "";
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #d3232f;
+  margin-right: 8px;
+}
+#certform label {
+  display: block;
+  margin: 12px 0 8px;
+}
+.cert {
+  aspect-ratio: 297 / 210;
+  width: min(100%, 1000px);
+  background: #fff;
+  color: #10241b;
+  border: 1.4cqw solid #125e43;
+  padding: 1cqw;
+  container-type: inline-size;
+  box-sizing: border-box;
+  color-scheme: light;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+.certin {
+  border: 0.35cqw solid #d9a11f;
+  height: 100%;
+  box-sizing: border-box;
+  padding: 2.2cqw 6cqw 1.2cqw;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  font-size: 1.95cqw;
+  line-height: 1.4;
+}
+.cert img {
+  width: 13cqw;
+  height: 13cqw;
+  border-radius: 1cqw;
+}
+.cert p {
+  margin: 0.5cqw 0;
+}
+.cert .cschool {
+  color: #125e43;
+  font-weight: 700;
+  font-size: 2.1cqw;
+  margin-top: 1cqw;
+}
+.cert h1 {
+  font-size: 5cqw;
+  line-height: 1.15;
+  margin: 0.3cqw 0 0.8cqw;
+  color: #125e43;
+}
+.cert .cn {
+  font-size: 4.6cqw;
+  line-height: 1.2;
+  font-weight: 700;
+  border-bottom: 0.3cqw solid #d9a11f;
+  padding: 0 4cqw 0.4cqw;
+}
+.cert ul {
+  list-style: none;
+  padding: 0;
+  margin: 0.4cqw 0;
+  font-size: 1.8cqw;
+}
+.csign {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 4cqw;
+  width: 100%;
+  margin-top: auto;
+  font-size: 1.6cqw;
+}
+.csign span {
+  display: block;
+  min-height: 2.6cqw;
+  border-bottom: 0.2cqw solid #10241b;
+  font-size: 2cqw;
+}
+.cert .cs {
+  color: #125e43;
+  font-weight: 700;
+  margin-top: 1.4cqw;
+}
+.cert .cf {
+  font-size: 1.45cqw;
+  margin: 0;
+}
+@page certificate {
+  size: A4 landscape;
+  margin: 0;
+}
+@media print {
+  #cards .cert {
+    page: certificate;
+    width: 297mm;
+    height: 209mm;
+    aspect-ratio: auto;
+    border-width: 4mm;
+    padding: 3mm;
+  }
+  #cards .cert h1 {
+    font-size: 5cqw;
+    margin: 0.3cqw 0 0.8cqw;
+  }
+  #cards .cert p {
+    margin: 0.5cqw 0;
+  }
+}

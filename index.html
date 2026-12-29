@@ -3,6 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="robots" content="noindex" />
     <title>Oak Hill Coding</title>
     <link rel="icon" href="images/logo-green.png" />
     <meta name="theme-color" content="#125e43" />
@@ -14,10 +15,10 @@
       <div class="in">
         <span class="logo"
           ><img src="images/logo-white.png" alt="Oak Hill School" width="542" height="554" /></span
-        ><a href="#units">All units</a><span id="navl"></span><a href="#class" class="tonly">My class</a
-        ><a href="#teacher" class="tonly">Teacher guide</a><button type="button" id="workbtn">My work</button
-        ><button type="button" id="viewbtn">My view</button><button type="button" id="helpbtn">Help</button
-        ><button type="button" id="outbtn"></button>
+        ><a href="#units">All units</a><span id="navl"></span><a href="#portfolio" class="sonly">Portfolio</a
+        ><a href="#class" class="tonly">My class</a><a href="#teacher" class="tonly">Teacher guide</a
+        ><button type="button" id="workbtn">My work</button><button type="button" id="viewbtn">My view</button
+        ><button type="button" id="helpbtn">Help</button><button type="button" id="outbtn"></button>
       </div>
     </nav>
     <dialog id="mywork" aria-labelledby="myworkt">
@@ -101,6 +102,13 @@
               <tr>
                 <td>I can’t find an emoji</td>
                 <td>Use the picture keys under the code. Or press the Windows key and full stop together</td>
+              </tr>
+              <tr>
+                <td>The microphone does not work</td>
+                <td>
+                  If the computer asks, press Allow. Check the headphones are plugged in. You can type it
+                  instead
+                </td>
               </tr>
               <tr>
                 <td>I missed a lesson</td>
@@ -213,6 +221,28 @@
         </div>
       </section>
     </main>
+    <main id="portfolio" hidden>
+      <section class="band green">
+        <div class="in">
+          <h1 id="pfname"></h1>
+          <p>Show what you can do. Say it, type it, or add a picture. It saves on this computer.</p>
+          <div class="row">
+            <button type="button" id="pfsave" class="go">Save the portfolio as a file</button
+            ><span id="pfcert"></span>
+          </div>
+          <p id="pfmsg" role="status"></p>
+        </div>
+      </section>
+      <section class="band">
+        <div class="in">
+          <input type="file" id="pffile" accept="image/*" hidden aria-label="Picture" />
+          <div id="pfbody"></div>
+        </div>
+      </section>
+    </main>
+    <main id="certificate" hidden>
+      <section class="band"><div class="in" id="certbody"></div></section>
+    </main>
     <main id="units" hidden>
       <section class="band green">
         <div class="in hero2">
@@ -220,6 +250,10 @@
             <h1 id="hello"></h1>
             <p>Make games, stories and quizzes. Your work saves on this computer.</p>
             <div class="row" id="resume"></div>
+            <div class="row" style="margin-top: 14px">
+              <a class="btn" href="#portfolio" id="mypf">My portfolio</a
+              ><a class="btn" href="#certificate" id="mycert" hidden>My certificate</a>
+            </div>
           </div>
           <div style="text-align: center">
             <div id="hellop" aria-hidden="true"></div>
@@ -365,6 +399,15 @@
                 At the end of a lesson, press <b>Save my work</b> on Reflect. The file is their game or page
                 and opens by itself, so you can keep it as evidence.
               </p>
+              <h2>Portfolio and certificate</h2>
+              <p>
+                In <a href="#class">My class</a>, press <b>Portfolio</b> to see a student’s evidence, write a
+                note and mark each part as seen. Press <b>Certificate</b> to give an Oak Hill certificate. It
+                is a school award, not a regulated qualification.
+              </p>
+              <p>
+                Recordings and photos stay on this computer. Follow the school’s rules on recording students.
+              </p>
               <h2>Logins</h2>
               <p>
                 Each student has a login with three secret pictures. Names, codes and login cards are in
@@ -409,7 +452,7 @@
     </footer>
 
     <div id="cards"></div>
-    <script type="application/json" id="accounts">JTdCJTIycmV2JTIyJTNBJTIwMTc5ODQ2ODg4MzQxMiUyQyUyMCUyMnVuaXRzJTIyJTNBJTIwJTdCJTIyOSUyMiUzQSUyMCU1QiUyMmNhdGNoJTIyJTJDJTIwJTIyZ2FtZSUyMiU1RCUyQyUyMCUyMjEwJTIyJTNBJTIwJTVCJTIyc3RvcnklMjIlMkMlMjAlMjJxdWl6JTIyJTJDJTIwJTIycHJvamVjdCUyMiU1RCU3RCUyQyUyMCUyMnBlb3BsZSUyMiUzQSUyMCU1QiU3QiUyMmlkJTIyJTNBJTIwJTIyeTktMSUyMiUyQyUyMCUyMnJvbGUlMjIlM0ElMjAlMjJzJTIyJTJDJTIwJTIyeSUyMiUzQSUyMDklMkMlMjAlMjJuYW1lJTIyJTNBJTIwJTIyU3R1ZGVudCUyMDElMjIlMkMlMjAlMjJwaWMlMjIlM0ElMjAlMjIlRjAlOUYlQTYlOEElMjIlMkMlMjAlMjJjb2RlJTIyJTNBJTIwJTVCMSUyQyUyMDUlMkMlMjA3JTVEJTdEJTJDJTIwJTdCJTIyaWQlMjIlM0ElMjAlMjJ5OS0yJTIyJTJDJTIwJTIycm9sZSUyMiUzQSUyMCUyMnMlMjIlMkMlMjAlMjJ5JTIyJTNBJTIwOSUyQyUyMCUyMm5hbWUlMjIlM0ElMjAlMjJTdHVkZW50JTIwMiUyMiUyQyUyMCUyMnBpYyUyMiUzQSUyMCUyMiVGMCU5RiU5MCVCQyUyMiUyQyUyMCUyMmNvZGUlMjIlM0ElMjAlNUI2JTJDJTIwMCUyQyUyMDIlNUQlN0QlMkMlMjAlN0IlMjJpZCUyMiUzQSUyMCUyMnk5LTMlMjIlMkMlMjAlMjJyb2xlJTIyJTNBJTIwJTIycyUyMiUyQyUyMCUyMnklMjIlM0ElMjA5JTJDJTIwJTIybmFtZSUyMiUzQSUyMCUyMlN0dWRlbnQlMjAzJTIyJTJDJTIwJTIycGljJTIyJTNBJTIwJTIyJUYwJTlGJUE2JTgxJTIyJTJDJTIwJTIyY29kZSUyMiUzQSUyMCU1QjUlMkMlMjAxJTJDJTIwMiU1RCU3RCUyQyUyMCU3QiUyMmlkJTIyJTNBJTIwJTIyeTktNCUyMiUyQyUyMCUyMnJvbGUlMjIlM0ElMjAlMjJzJTIyJTJDJTIwJTIyeSUyMiUzQSUyMDklMkMlMjAlMjJuYW1lJTIyJTNBJTIwJTIyU3R1ZGVudCUyMDQlMjIlMkMlMjAlMjJwaWMlMjIlM0ElMjAlMjIlRjAlOUYlOTAlQjglMjIlMkMlMjAlMjJjb2RlJTIyJTNBJTIwJTVCNiUyQyUyMDUlMkMlMjAwJTVEJTdEJTJDJTIwJTdCJTIyaWQlMjIlM0ElMjAlMjJ5OS01JTIyJTJDJTIwJTIycm9sZSUyMiUzQSUyMCUyMnMlMjIlMkMlMjAlMjJ5JTIyJTNBJTIwOSUyQyUyMCUyMm5hbWUlMjIlM0ElMjAlMjJTdHVkZW50JTIwNSUyMiUyQyUyMCUyMnBpYyUyMiUzQSUyMCUyMiVGMCU5RiVBNiU4OSUyMiUyQyUyMCUyMmNvZGUlMjIlM0ElMjAlNUI2JTJDJTIwNyUyQyUyMDElNUQlN0QlMkMlMjAlN0IlMjJpZCUyMiUzQSUyMCUyMnk5LTYlMjIlMkMlMjAlMjJyb2xlJTIyJTNBJTIwJTIycyUyMiUyQyUyMCUyMnklMjIlM0ElMjA5JTJDJTIwJTIybmFtZSUyMiUzQSUyMCUyMlN0dWRlbnQlMjA2JTIyJTJDJTIwJTIycGljJTIyJTNBJTIwJTIyJUYwJTlGJTkwJTk5JTIyJTJDJTIwJTIyY29kZSUyMiUzQSUyMCU1QjAlMkMlMjAyJTJDJTIwNSU1RCU3RCUyQyUyMCU3QiUyMmlkJTIyJTNBJTIwJTIyeTktNyUyMiUyQyUyMCUyMnJvbGUlMjIlM0ElMjAlMjJzJTIyJTJDJTIwJTIyeSUyMiUzQSUyMDklMkMlMjAlMjJuYW1lJTIyJTNBJTIwJTIyU3R1ZGVudCUyMDclMjIlMkMlMjAlMjJwaWMlMjIlM0ElMjAlMjIlRjAlOUYlOTAlQTIlMjIlMkMlMjAlMjJjb2RlJTIyJTNBJTIwJTVCNCUyQyUyMDElMkMlMjA4JTVEJTdEJTJDJTIwJTdCJTIyaWQlMjIlM0ElMjAlMjJ5OS04JTIyJTJDJTIwJTIycm9sZSUyMiUzQSUyMCUyMnMlMjIlMkMlMjAlMjJ5JTIyJTNBJTIwOSUyQyUyMCUyMm5hbWUlMjIlM0ElMjAlMjJTdHVkZW50JTIwOCUyMiUyQyUyMCUyMnBpYyUyMiUzQSUyMCUyMiVGMCU5RiVBNiU4QiUyMiUyQyUyMCUyMmNvZGUlMjIlM0ElMjAlNUI1JTJDJTIwMyUyQyUyMDAlNUQlN0QlMkMlMjAlN0IlMjJpZCUyMiUzQSUyMCUyMnk5LTklMjIlMkMlMjAlMjJyb2xlJTIyJTNBJTIwJTIycyUyMiUyQyUyMCUyMnklMjIlM0ElMjA5JTJDJTIwJTIybmFtZSUyMiUzQSUyMCUyMlN0dWRlbnQlMjA5JTIyJTJDJTIwJTIycGljJTIyJTNBJTIwJTIyJUYwJTlGJTkwJUFDJTIyJTJDJTIwJTIyY29kZSUyMiUzQSUyMCU1QjMlMkMlMjA3JTJDJTIwOCU1RCU3RCUyQyUyMCU3QiUyMmlkJTIyJTNBJTIwJTIyeTktMTAlMjIlMkMlMjAlMjJyb2xlJTIyJTNBJTIwJTIycyUyMiUyQyUyMCUyMnklMjIlM0ElMjA5JTJDJTIwJTIybmFtZSUyMiUzQSUyMCUyMlN0dWRlbnQlMjAxMCUyMiUyQyUyMCUyMnBpYyUyMiUzQSUyMCUyMiVGMCU5RiVBNiU4NCUyMiUyQyUyMCUyMmNvZGUlMjIlM0ElMjAlNUI3JTJDJTIwMCUyQyUyMDQlNUQlN0QlMkMlMjAlN0IlMjJpZCUyMiUzQSUyMCUyMnkxMC0xJTIyJTJDJTIwJTIycm9sZSUyMiUzQSUyMCUyMnMlMjIlMkMlMjAlMjJ5JTIyJTNBJTIwMTAlMkMlMjAlMjJuYW1lJTIyJTNBJTIwJTIyU3R1ZGVudCUyMDElMjIlMkMlMjAlMjJwaWMlMjIlM0ElMjAlMjIlRjAlOUYlOTAlQUYlMjIlMkMlMjAlMjJjb2RlJTIyJTNBJTIwJTVCNyUyQyUyMDglMkMlMjAxJTVEJTdEJTJDJTIwJTdCJTIyaWQlMjIlM0ElMjAlMjJ5MTAtMiUyMiUyQyUyMCUyMnJvbGUlMjIlM0ElMjAlMjJzJTIyJTJDJTIwJTIyeSUyMiUzQSUyMDEwJTJDJTIwJTIybmFtZSUyMiUzQSUyMCUyMlN0dWRlbnQlMjAyJTIyJTJDJTIwJTIycGljJTIyJTNBJTIwJTIyJUYwJTlGJTkwJUE4JTIyJTJDJTIwJTIyY29kZSUyMiUzQSUyMCU1QjMlMkMlMjAwJTJDJTIwNyU1RCU3RCUyQyUyMCU3QiUyMmlkJTIyJTNBJTIwJTIyeTEwLTMlMjIlMkMlMjAlMjJyb2xlJTIyJTNBJTIwJTIycyUyMiUyQyUyMCUyMnklMjIlM0ElMjAxMCUyQyUyMCUyMm5hbWUlMjIlM0ElMjAlMjJTdHVkZW50JTIwMyUyMiUyQyUyMCUyMnBpYyUyMiUzQSUyMCUyMiVGMCU5RiU5MCVCQSUyMiUyQyUyMCUyMmNvZGUlMjIlM0ElMjAlNUI4JTJDJTIwMSUyQyUyMDMlNUQlN0QlMkMlMjAlN0IlMjJpZCUyMiUzQSUyMCUyMnkxMC00JTIyJTJDJTIwJTIycm9sZSUyMiUzQSUyMCUyMnMlMjIlMkMlMjAlMjJ5JTIyJTNBJTIwMTAlMkMlMjAlMjJuYW1lJTIyJTNBJTIwJTIyU3R1ZGVudCUyMDQlMjIlMkMlMjAlMjJwaWMlMjIlM0ElMjAlMjIlRjAlOUYlQTYlOTYlMjIlMkMlMjAlMjJjb2RlJTIyJTNBJTIwJTVCMCUyQyUyMDglMkMlMjAzJTVEJTdEJTJDJTIwJTdCJTIyaWQlMjIlM0ElMjAlMjJ5MTAtNSUyMiUyQyUyMCUyMnJvbGUlMjIlM0ElMjAlMjJzJTIyJTJDJTIwJTIyeSUyMiUzQSUyMDEwJTJDJTIwJTIybmFtZSUyMiUzQSUyMCUyMlN0dWRlbnQlMjA1JTIyJTJDJTIwJTIycGljJTIyJTNBJTIwJTIyJUYwJTlGJTkwJTlEJTIyJTJDJTIwJTIyY29kZSUyMiUzQSUyMCU1QjYlMkMlMjA1JTJDJTIwMiU1RCU3RCUyQyUyMCU3QiUyMmlkJTIyJTNBJTIwJTIyeTEwLTYlMjIlMkMlMjAlMjJyb2xlJTIyJTNBJTIwJTIycyUyMiUyQyUyMCUyMnklMjIlM0ElMjAxMCUyQyUyMCUyMm5hbWUlMjIlM0ElMjAlMjJTdHVkZW50JTIwNiUyMiUyQyUyMCUyMnBpYyUyMiUzQSUyMCUyMiVGMCU5RiVBNiU4NSUyMiUyQyUyMCUyMmNvZGUlMjIlM0ElMjAlNUI1JTJDJTIwMCUyQyUyMDIlNUQlN0QlMkMlMjAlN0IlMjJpZCUyMiUzQSUyMCUyMnkxMC03JTIyJTJDJTIwJTIycm9sZSUyMiUzQSUyMCUyMnMlMjIlMkMlMjAlMjJ5JTIyJTNBJTIwMTAlMkMlMjAlMjJuYW1lJTIyJTNBJTIwJTIyU3R1ZGVudCUyMDclMjIlMkMlMjAlMjJwaWMlMjIlM0ElMjAlMjIlRjAlOUYlOTAlQTclMjIlMkMlMjAlMjJjb2RlJTIyJTNBJTIwJTVCNSUyQyUyMDQlMkMlMjA4JTVEJTdEJTJDJTIwJTdCJTIyaWQlMjIlM0ElMjAlMjJ5MTAtOCUyMiUyQyUyMCUyMnJvbGUlMjIlM0ElMjAlMjJzJTIyJTJDJTIwJTIyeSUyMiUzQSUyMDEwJTJDJTIwJTIybmFtZSUyMiUzQSUyMCUyMlN0dWRlbnQlMjA4JTIyJTJDJTIwJTIycGljJTIyJTNBJTIwJTIyJUYwJTlGJTkwJUI0JTIyJTJDJTIwJTIyY29kZSUyMiUzQSUyMCU1QjYlMkMlMjAzJTJDJTIwMiU1RCU3RCUyQyUyMCU3QiUyMmlkJTIyJTNBJTIwJTIyeTEwLTklMjIlMkMlMjAlMjJyb2xlJTIyJTNBJTIwJTIycyUyMiUyQyUyMCUyMnklMjIlM0ElMjAxMCUyQyUyMCUyMm5hbWUlMjIlM0ElMjAlMjJTdHVkZW50JTIwOSUyMiUyQyUyMCUyMnBpYyUyMiUzQSUyMCUyMiVGMCU5RiVBNiU4OCUyMiUyQyUyMCUyMmNvZGUlMjIlM0ElMjAlNUI4JTJDJTIwNiUyQyUyMDclNUQlN0QlMkMlMjAlN0IlMjJpZCUyMiUzQSUyMCUyMnkxMC0xMCUyMiUyQyUyMCUyMnJvbGUlMjIlM0ElMjAlMjJzJTIyJTJDJTIwJTIyeSUyMiUzQSUyMDEwJTJDJTIwJTIybmFtZSUyMiUzQSUyMCUyMlN0dWRlbnQlMjAxMCUyMiUyQyUyMCUyMnBpYyUyMiUzQSUyMCUyMiVGMCU5RiU5MCU5OCUyMiUyQyUyMCUyMmNvZGUlMjIlM0ElMjAlNUI0JTJDJTIwMSUyQyUyMDMlNUQlN0QlMkMlMjAlN0IlMjJpZCUyMiUzQSUyMCUyMnQyJTIyJTJDJTIwJTIycm9sZSUyMiUzQSUyMCUyMnQlMjIlMkMlMjAlMjJuYW1lJTIyJTNBJTIwJTIyRm9udGFuYSUyMiUyQyUyMCUyMnBpYyUyMiUzQSUyMCUyMiVGMCU5RiU5MyU5NyUyMiUyQyUyMCUyMnNhbHQlMjIlM0ElMjAlMjIyOGQ2OTY3ZWE4YmY4ZDJiMGY4ODg1OTglMjIlMkMlMjAlMjJoYXNoJTIyJTNBJTIwJTIyMTI5OTAyYjhmYjIyMzNiYmVmZDU3Y2I2NDAwZDMyZDZjYjRjMzQ3Njc0NWY5MmNlZjM2MTU1NjI5NzhlMTE1ZiUyMiU3RCUyQyUyMCU3QiUyMmlkJTIyJTNBJTIwJTIydDElMjIlMkMlMjAlMjJyb2xlJTIyJTNBJTIwJTIydCUyMiUyQyUyMCUyMm5hbWUlMjIlM0ElMjAlMjJBdGhhbiUyMiUyQyUyMCUyMnBpYyUyMiUzQSUyMCUyMiVGMCU5RiU4RSU5MyUyMiUyQyUyMCUyMnNhbHQlMjIlM0ElMjAlMjI1NDUwZWVkNDRkMDYxODdkZTkzN2M3M2MlMjIlMkMlMjAlMjJoYXNoJTIyJTNBJTIwJTIyYmI0MDNlMTA2M2FlOGQzOTY1MDNjMTAzN2U1Yzg2ZGM3MzgyYmM1M2FiNTMwMjM2MTQ4NWM2YWEyODYwMTY1MiUyMiU3RCU1RCU3RA==</script>
+    <script type="application/json" id="accounts">JTdCJTIycmV2JTIyJTNBJTIwMCUyQyUyMCUyMnVuaXRzJTIyJTNBJTIwJTdCJTIyOSUyMiUzQSUyMCU1QiUyMmNhdGNoJTIyJTJDJTIwJTIyZ2FtZSUyMiU1RCUyQyUyMCUyMjEwJTIyJTNBJTIwJTVCJTIyc3RvcnklMjIlMkMlMjAlMjJxdWl6JTIyJTJDJTIwJTIycHJvamVjdCUyMiU1RCU3RCUyQyUyMCUyMnBlb3BsZSUyMiUzQSUyMCU1QiU1RCU3RA==</script>
     <script src="js/pictures.js"></script>
     <script src="js/base.js"></script>
     <script src="js/blockly.js"></script>
@@ -420,6 +463,7 @@
     <script src="js/project.js"></script>
     <script src="js/units.js"></script>
     <script src="js/auth.js"></script>
+    <script src="js/portfolio.js"></script>
     <script src="js/app.js"></script>
   </body>
 </html>

@@ -1,5 +1,7 @@
 /* Sign-in: 20 students with picture codes, 2 teachers with passwords.
-   The accounts travel inside this file. Changes are kept on this computer until a teacher makes a new copy of the app. */
+   Folder version: the accounts travel inside index.html.
+   Installed version: they come with the installer, and a teacher can load newer ones from a private logins file.
+   Web version (GitHub): index.html has no accounts. A teacher loads them on each computer from a private logins file. */
 const CODEPICS = ["⭐", "🍎", "🚗", "⚽", "🌙", "🔑", "🎵", "🌈", "🚀"];
 const ls = (k) => {
   try {
@@ -13,8 +15,22 @@ const unpack = (s) => JSON.parse(decodeURIComponent(atob(s.trim())));
 const DEF = unpack(document.getElementById("accounts").textContent);
 let ACC = (() => {
   const a = ls("oakhill-accounts");
-  return a?.rev > DEF.rev && a.people?.length === DEF.people.length ? a : DEF;
+  return a?.rev > DEF.rev && a.people?.length ? a : DEF;
 })();
+const INSTALLED = document.documentElement.dataset.app === "installed";
+const WEB = INSTALLED || !DEF.people.length; // logins are changed with a private logins file
+if (window.oakhillApp) {
+  // in the installed app, typing can stop working after a pop-up question unless the window is woken up
+  const ask = window.confirm.bind(window);
+  window.confirm = (t) => {
+    const a = ask(t);
+    window.oakhillApp.wake();
+    return a;
+  };
+}
+const changed = () =>
+  WEB ? ACC.people.length > 0 && (ls("oakhill-saved") ?? DEF.rev) !== ACC.rev : ACC.rev > DEF.rev;
+const AGAIN = WEB ? "Save a new logins file for the others." : "Save a new copy of the app for the others.";
 const person = (id) => ACC.people.find((p) => p.id === id);
 /* a student types their own name. It is kept on this computer, apart from the teacher's list */
 const nameOf = (p) => (p.role === "s" && ls("oakhill-name-" + p.id)) || p.name;
@@ -31,6 +47,85 @@ const allowed = () => {
   const p = person(who);
   return !p ? [] : p.role === "t" ? Object.keys(UNITS) : ACC.units[p.y];
 };
+/* read a logins file, and check every part before using it */
+function readLogins(text) {
+  try {
+    const f = JSON.parse(text);
+    if (f.kind !== "oakhill-logins") return null;
+    const a = unpack(f.data),
+      str = (x, re) => typeof x === "string" && re.test(x),
+      ok = (p) =>
+        str(p.name, /^.{1,20}$/su) &&
+        str(p.pic, /^[^<>&"'\w\s]{1,8}$/) &&
+        (p.role === "t"
+          ? str(p.id, /^t\d$/) && str(p.salt, /^[0-9a-f]{8,64}$/) && str(p.hash, /^[0-9a-f]{64}$/)
+          : p.role === "s" &&
+            [9, 10].includes(p.y) &&
+            str(p.id, /^y(9|10)-\d{1,2}$/) &&
+            p.code?.length === 3 &&
+            p.code.every((n) => CODEPICS[n] && Number.isInteger(n)));
+    if (
+      !(a.rev > 0) ||
+      !Array.isArray(a.people) ||
+      a.people.length > 60 ||
+      !a.people.every(ok) ||
+      !a.people.some((p) => p.role === "t")
+    )
+      return null;
+    if (new Set(a.people.map((p) => p.id)).size !== a.people.length) return null;
+    const units = {};
+    for (const y of [9, 10])
+      if (!(units[y] = (a.units?.[y] || []).filter((u) => Object.hasOwn(UNITS, u))).length) return null;
+    return {
+      rev: a.rev,
+      units,
+      people: a.people.map(({ id, role, y, name, pic, code, salt, hash }) => ({
+        id,
+        role,
+        y,
+        name,
+        pic,
+        code,
+        salt,
+        hash,
+      })),
+    };
+  } catch (e) {
+    return null;
+  }
+}
+function loadLogins(file, tell) {
+  const rd = new FileReader();
+  rd.onerror = () => tell("That file could not be opened. Try again.");
+  rd.onload = () => {
+    const a = readLogins(rd.result);
+    if (!a) return tell("That is not a logins file. Look for Oak-Hill-Logins.json.");
+    if (a.rev < DEF.rev)
+      return tell("This file is older than the app. Save a new logins file, and use that.");
+    if (a.rev < ACC.rev && !confirm("This file is older than the logins on this computer. Use it anyway?"))
+      return;
+    if (!store("oakhill-accounts", a))
+      return tell("This browser will not keep the logins. Ask IT to allow this site to save data.");
+    store("oakhill-saved", a.rev);
+    ACC = a;
+    if (me && person(me.id)) {
+      me = person(me.id);
+      classPage();
+      tell("The new logins are ready on this computer.");
+    } else signOut();
+  };
+  rd.readAsText(file);
+}
+function saveFile(name, text, type) {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([text], { type }));
+  a.download = name;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 9000);
+}
+const withNames = () => ({ ...ACC, people: ACC.people.map((p) => ({ ...p, name: nameOf(p) })) });
+const picker = (label, cls) =>
+  `<button type="button" data-pickfile="1" class="${cls}">${label}</button><input type="file" id="loginfile" accept=".json,application/json" aria-label="Logins file" hidden>`;
 function keepAcc() {
   ACC = { ...ACC, rev: Date.now() };
   me = me && person(me.id);
@@ -111,7 +206,9 @@ function signin(msg = "") {
   const box = $("#sibox"),
     back = '<button type="button" data-si="back">Back</button>',
     note1 = `<p class="simsg" id="simsg" role="status">${E(msg)}</p>`;
-  if (si.step === "class")
+  if (!ACC.people.length)
+    box.innerHTML = `<h1>This computer is not ready yet</h1><p>Students: ask your teacher.</p><h2 style="margin-top:32px">Teachers</h2><p>Open your private logins file, <b>Oak-Hill-Logins.json</b>. You do this once on each computer.</p><p>Open it from a USB stick or your own drive. Don’t leave a copy on this computer.</p><p>${picker("Open the logins file", "go")}</p>${note1}`;
+  else if (si.step === "class")
     box.innerHTML = `<div class="ask">${say("Sign in. Which class are you in?")}<h1>Which class are you in?</h1></div><div class="sibig"><button type="button" class="go" data-si="9">Year 9</button><button type="button" class="go" data-si="10">Year 10</button><button type="button" data-si="t">Teacher</button></div>${note1}`;
   else if (si.step === "name") {
     const p = person(who),
@@ -167,15 +264,16 @@ function signOut() {
   goTo1("#units");
 }
 /* open a student's work, or go back to your own */
-function openAs(id) {
+function openAs(id, to = "#units") {
   if (!teacherIn()) return;
   who = id;
   setSession();
   enterAs(id);
-  goTo1(id === me.id ? "#class" : "#units");
+  goTo1(id === me.id ? "#class" : to);
 }
 function chrome1() {
   document.body.dataset.role = me?.role || "";
+  document.body.dataset.stu = me && person(who).role === "s" ? "1" : "";
   $("#outbtn").innerHTML = me ? `<span aria-hidden="true">${me.pic}</span> Sign out` : "";
   $("#outbtn").setAttribute("aria-label", me ? `${nameOf(me)}. Sign out` : "Sign out");
   $("#peek").hidden = !peeking();
@@ -190,19 +288,25 @@ const workOf = (id, u) => ls(UNITS[u].key + "-" + id);
 const doneOf = (id, u) => UNITS[u].L.filter((x, i) => workOf(id, u)?.done?.[i]).length;
 const day = (t1) =>
   t1 ? new Date(t1).toLocaleDateString("en-GB", { day: "numeric", month: "short" }) : "Not yet";
+const FOLDERCOPY = `<h2 style="margin-top:36px">Copy the app to the other computers</h2><p>Names, codes and passwords are kept inside the app file. After you change any of them, make a new copy and use it to replace <b>index.html</b> on each computer. Students’ work on those computers stays.</p><button type="button" id="mkcopy" class="go">Save a new copy of the app</button><p id="copymsg" role="status"></p>`;
+const WEBCOPY = () =>
+  `<h2 style="margin-top:36px">Logins on the other computers</h2><p>Names, secret pictures and passwords are kept ${INSTALLED ? "inside the app" : "in a private file, not on the website"}. After you change any of them, save a new logins file. Then sign in as a teacher on each computer and open it here. Students’ work stays.</p><div class="row"><button type="button" id="mklogins" class="go">Save a new logins file</button>${picker("Open a logins file", "")}</div><p id="copymsg" role="status"></p><p><b>Keep this file private.</b> ${INSTALLED ? "" : "Don’t upload it to GitHub. "}Don’t leave it on a student computer.</p>`;
 function classPage() {
   if (!teacherIn()) return;
   $("#ctabs").innerHTML = [
     [9, "Year 9"],
     [10, "Year 10"],
-    ["set", "Teachers and copies"],
+    ["set", WEB ? "Teachers and logins" : "Teachers and copies"],
   ]
     .map(
       ([k, n]) =>
         `<button type="button" data-ctab="${k}" class="${k === ctab ? "go" : ""}" aria-pressed="${k === ctab}">${n}</button>`,
     )
     .join("");
-  $("#cnew").hidden = !(ACC.rev > DEF.rev);
+  $("#cnew").hidden = !changed();
+  if (WEB)
+    $("#cnew").innerHTML =
+      "<b>You have made changes on this computer.</b> To use them on the other computers, go to Teachers and logins, and save a new logins file.";
   if (ctab === "set") {
     $("#cbody").innerHTML = `<h2>Teachers</h2>${ACC.people
       .filter((p) => p.role === "t")
@@ -211,7 +315,7 @@ function classPage() {
           `<div class="tch"><span class="big">${p.pic}</span><label>Name<br><input data-name="${p.id}" value="${E(nameOf(p))}" maxlength="20"></label><form data-pw="${p.id}"><label>New password, 8 letters or more<br><input type="password" autocomplete="new-password" minlength="8" maxlength="60" required></label><button>Change password</button></form></div>`,
       )
       .join("")}<p id="setmsg" role="status" class="like" hidden></p>
-<h2 style="margin-top:36px">Copy the app to the other computers</h2><p>Names, codes and passwords are kept inside the app file. After you change any of them, make a new copy and use it to replace <b>index.html</b> on each computer. Students’ work on those computers stays.</p><button type="button" id="mkcopy" class="go">Save a new copy of the app</button><p id="copymsg" role="status"></p>`;
+${WEB ? WEBCOPY() : FOLDERCOPY}`;
     return;
   }
   const us = Object.values(UNITS),
@@ -222,7 +326,7 @@ function classPage() {
 <div class="ctable"><table><thead><tr><th>Student</th><th>Name</th><th>Secret pictures</th>${on.map((u) => `<th>${E(UNITS[u].name)}</th>`).join("")}<th>Last here</th><th></th></tr></thead><tbody>${list
       .map(
         (p) =>
-          `<tr><td class="big">${p.pic}</td><td><input data-name="${p.id}" value="${E(nameOf(p))}" maxlength="20" aria-label="Name for ${p.pic}"></td><td><span class="code">${picsOf(p.code)}</span> <button type="button" data-recode="${p.id}">New</button></td>${on.map((u) => `<td>${doneOf(p.id, u)} of ${UNITS[u].L.length}</td>`).join("")}<td>${day(ls("oakhill-seen-" + p.id))}</td><td><div class="row"><button type="button" data-open="${p.id}">Open work</button><button type="button" data-clear="${p.id}">Clear</button></div></td></tr>`,
+          `<tr><td class="big">${p.pic}</td><td><input data-name="${p.id}" value="${E(nameOf(p))}" maxlength="20" aria-label="Name for ${p.pic}"></td><td><span class="code">${picsOf(p.code)}</span> <button type="button" data-recode="${p.id}">New</button></td>${on.map((u) => `<td>${doneOf(p.id, u)} of ${UNITS[u].L.length}</td>`).join("")}<td>${day(ls("oakhill-seen-" + p.id))}</td><td><div class="row"><button type="button" data-open="${p.id}">Open work</button><button type="button" data-openpf="${p.id}">Portfolio</button><button type="button" data-opencert="${p.id}">Certificate${ls("oakhill-cert-" + p.id) ? " ✓" : ""}</button><button type="button" data-clear="${p.id}">Clear</button></div></td></tr>`,
       )
       .join("")}</tbody></table></div>
 <div class="row" style="margin-top:20px"><button type="button" id="cards1" class="go">Print login cards</button></div>
@@ -238,11 +342,7 @@ function appCopy() {
   const tag = '<script type="application/json" id="accounts">',
     a = SRC.indexOf(tag) + tag.length,
     b = SRC.indexOf("</" + "script>", a);
-  return (
-    SRC.slice(0, a) +
-    pack({ ...ACC, people: ACC.people.map((p) => ({ ...p, name: nameOf(p) })) }) +
-    SRC.slice(b)
-  );
+  return SRC.slice(0, a) + pack(withNames()) + SRC.slice(b);
 }
 const cardsHtml = (y) =>
   `<div class="cardtop"><img src="images/logo-green.png" alt="Oak Hill School"><div><h1>Year ${y} login cards</h1><p>Cut these out. Keep a copy somewhere safe.</p></div></div><div class="cards">${ACC.people
@@ -257,6 +357,7 @@ document.addEventListener("click", (e) => {
   const b = e.target.closest("button");
   if (!b) return;
   const d = b.dataset;
+  if (d.pickfile && (teacherIn() || !ACC.people.length)) return $("#loginfile").click();
   if (b.id === "outbtn") return signOut();
   if (d.si) {
     si =
@@ -297,6 +398,8 @@ document.addEventListener("click", (e) => {
     classPage();
   }
   if (d.open) openAs(d.open);
+  if (d.openpf) openAs(d.openpf, "#portfolio");
+  if (d.opencert) openAs(d.opencert, "#certificate");
   if (d.recode) {
     const p = person(d.recode);
     if (!confirm(`Give ${nameOf(p)} new secret pictures? The old ones will stop working on this computer.`))
@@ -309,7 +412,7 @@ document.addEventListener("click", (e) => {
     const p = person(d.clear);
     if (
       !confirm(
-        `Clear all of ${nameOf(p)}’s work, and the name they typed, on this computer? This cannot be undone.`,
+        `Clear all of ${nameOf(p)}’s work, portfolio, certificate and typed name, on this computer? This cannot be undone.`,
       )
     )
       return;
@@ -319,8 +422,13 @@ document.addEventListener("click", (e) => {
       "oakhill-last",
       "oakhill-seen",
       "oakhill-name",
+      "oakhill-pf",
+      "oakhill-cert",
     ])
       localStorage.removeItem(k + "-" + p.id);
+    db.clear(p.id).catch(() =>
+      alert("The portfolio could not be cleared. Close the app, open it and try again."),
+    );
     classPage();
   }
   if (b.id === "cards1") {
@@ -347,12 +455,23 @@ document.addEventListener("click", (e) => {
       ? `Lessons 1 to ${n + 1} are open for Year ${ctab}.`
       : "Lessons open one at a time.";
   }
+  if (b.id === "mklogins") {
+    saveFile(
+      "Oak-Hill-Logins.json",
+      JSON.stringify({
+        kind: "oakhill-logins",
+        note: "Private. For teachers only.",
+        data: pack(withNames()),
+      }),
+      "application/json",
+    );
+    store("oakhill-saved", ACC.rev);
+    $("#cnew").hidden = true;
+    $("#copymsg").textContent =
+      "Saved in Downloads as Oak-Hill-Logins.json. Move it to your USB stick or your own drive.";
+  }
   if (b.id === "mkcopy") {
-    const a = document.createElement("a");
-    a.href = URL.createObjectURL(new Blob([appCopy()], { type: "text/html" }));
-    a.download = "index.html";
-    a.click();
-    setTimeout(() => URL.revokeObjectURL(a.href), 9000);
+    saveFile("index.html", appCopy(), "text/html");
     $("#copymsg").textContent =
       "Saved in Downloads as index.html. Don’t open it there. Put it in the app folder on each computer, in place of the old one. If the name has a number in it, such as (1), take the number out.";
   }
@@ -383,11 +502,20 @@ document.addEventListener("submit", (e) => {
     keepAcc();
     classPage();
     $("#setmsg").hidden = false;
-    $("#setmsg").textContent =
-      `${nameOf(p)}’s password is changed on this computer. Save a new copy of the app for the others.`;
+    $("#setmsg").textContent = `${nameOf(p)}’s password is changed on this computer. ${AGAIN}`;
   }
 });
 document.addEventListener("change", (e) => {
+  if (e.target.id === "loginfile" && (teacherIn() || !ACC.people.length)) {
+    const f = e.target.files[0];
+    e.target.value = "";
+    if (f)
+      loadLogins(f, (msg) => {
+        const el = $("#copymsg") || $("#simsg");
+        if (el) el.textContent = msg;
+      });
+    return;
+  }
   if (!teacherIn()) return;
   const d = e.target.dataset;
   if (d.name) {
